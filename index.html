@@ -1,0 +1,2110 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Panadería Artesanal - Pedidos Online</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Playfair Display & Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        serif: ['Playfair Display', 'serif'],
+                    },
+                    colors: {
+                        bakery: {
+                            50: '#fdfaf6',
+                            100: '#f9f1e6',
+                            200: '#f1dfca',
+                            300: '#e6c6a2',
+                            400: '#d8a574',
+                            500: '#cc884e',
+                            600: '#bd6f3d',
+                            700: '#9d5633',
+                            800: '#7f462e',
+                            900: '#673b28',
+                            950: '#371d13',
+                        },
+                        night: {
+                            950: '#14110f',
+                            900: '#1c1815',
+                            850: '#241f1b',
+                            800: '#2c2520',
+                            700: '#3d332c',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Scrollbar sutil adaptado */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #d8a574;
+            border-radius: 9999px;
+        }
+        .dark ::-webkit-scrollbar-thumb {
+            background: #5c493b;
+        }
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-in {
+            animation: fadeIn 0.25s ease-out forwards;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased bg-bakery-50 text-bakery-950 dark:bg-night-950 dark:text-bakery-100 transition-colors duration-200 selection:bg-bakery-200 selection:text-bakery-950 dark:selection:bg-bakery-700 dark:selection:text-white">
+
+    <!-- Notificación Toast Flotante -->
+    <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 pointer-events-none max-w-sm w-full px-4 sm:px-0"></div>
+
+    <!-- Header Principal -->
+    <header class="sticky top-0 z-30 bg-bakery-50/95 dark:bg-night-900/95 backdrop-blur-md border-b border-bakery-200 dark:border-night-700 shadow-xs transition-colors">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16 sm:h-20 gap-2">
+                <!-- Logo y Nombre -->
+                <div class="flex items-center gap-3 cursor-pointer min-w-0" onclick="switchView('store')">
+                    <div class="w-10 h-10 sm:w-12 sm:h-12 rounded-2xl bg-gradient-to-br from-bakery-500 to-bakery-700 text-white flex items-center justify-center shadow-md shrink-0">
+                        <i data-lucide="croissant" class="w-6 h-6 sm:w-7 sm:h-7"></i>
+                    </div>
+                    <div class="min-w-0">
+                        <div class="flex items-center gap-2 flex-wrap">
+                            <h1 id="header-bakery-name" class="font-serif text-lg sm:text-2xl font-bold text-bakery-950 dark:text-bakery-50 leading-tight truncate">
+                                Panadería La Espiga
+                            </h1>
+                            <span id="header-status-badge" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-100 text-emerald-800 dark:bg-emerald-950/80 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">
+                                <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                                Abierto
+                            </span>
+                        </div>
+                        <p id="header-bakery-address" class="text-xs text-bakery-700 dark:text-bakery-300/80 flex items-center gap-1 mt-0.5 truncate">
+                            <i data-lucide="map-pin" class="w-3 h-3 shrink-0"></i>
+                            <span class="truncate">Av. Corrientes 1450 • Horneado fresco todos los días</span>
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Acciones Header -->
+                <div class="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
+                    <!-- Toggle Modo Claro / Oscuro -->
+                    <button id="btn-theme-toggle" onclick="toggleTheme()" title="Cambiar modo día / noche" aria-label="Cambiar tema claro u oscuro" class="p-2.5 rounded-xl bg-white dark:bg-night-800 border border-bakery-200 dark:border-night-700 text-bakery-800 dark:text-amber-300 hover:bg-bakery-100 dark:hover:bg-night-700 transition shadow-2xs">
+                        <i id="theme-icon-moon" data-lucide="moon" class="w-4 h-4"></i>
+                        <i id="theme-icon-sun" data-lucide="sun" class="w-4 h-4 hidden"></i>
+                    </button>
+
+                    <!-- Botón Vista Tienda (visible cuando está en Admin) -->
+                    <button id="btn-back-store" onclick="switchView('store')" class="hidden items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-bakery-200 dark:bg-bakery-800 text-bakery-900 dark:text-bakery-100 hover:bg-bakery-300 dark:hover:bg-bakery-700 transition">
+                        <i data-lucide="store" class="w-4 h-4"></i>
+                        <span>Ver Tienda</span>
+                    </button>
+
+                    <!-- Botón Acceso Panel Panadero -->
+                    <button id="btn-open-admin" onclick="handleAdminButtonClick()" class="flex items-center gap-2 px-3 py-2 sm:px-4 sm:py-2.5 rounded-xl text-xs sm:text-sm font-medium bg-white dark:bg-night-800 border border-bakery-300 dark:border-night-700 text-bakery-800 dark:text-bakery-100 hover:bg-bakery-100 dark:hover:bg-night-700 transition shadow-2xs">
+                        <i data-lucide="chef-hat" class="w-4 h-4 text-bakery-600 dark:text-bakery-400"></i>
+                        <span class="hidden sm:inline">Panel Panadero</span>
+                        <span class="sm:hidden">Admin</span>
+                    </button>
+
+                    <!-- Botón Carrito en Móvil/Tablet -->
+                    <button id="btn-mobile-cart" onclick="toggleMobileCart()" class="lg:hidden relative flex items-center gap-1.5 px-3 py-2 rounded-xl text-sm font-semibold bg-bakery-700 hover:bg-bakery-800 text-white transition shadow-md">
+                        <i data-lucide="shopping-bag" class="w-4 h-4"></i>
+                        <span id="header-cart-count" class="font-bold">0</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- ===================================================================== -->
+    <!-- VISTA 1: TIENDA PARA CLIENTES                                         -->
+    <!-- ===================================================================== -->
+    <main id="view-store" class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-5 pb-28 lg:pb-10">
+        
+        <!-- Barra de Información Rápida del Local: Horarios en Vivo + Ubicación Maps -->
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-3 mb-5">
+            <!-- Estado Atención y Delivery Hoy -->
+            <div class="md:col-span-8 bg-white dark:bg-night-900 rounded-2xl p-3.5 sm:px-5 border border-bakery-200 dark:border-night-700 shadow-2xs flex flex-wrap items-center justify-between gap-3">
+                <div class="flex flex-wrap items-center gap-3 sm:gap-5 text-xs">
+                    <!-- Estado Local -->
+                    <div class="flex items-center gap-2">
+                        <div class="w-8 h-8 rounded-xl bg-bakery-100 dark:bg-night-800 text-bakery-700 dark:text-bakery-300 flex items-center justify-center shrink-0">
+                            <i data-lucide="clock" class="w-4 h-4"></i>
+                        </div>
+                        <div>
+                            <span class="block text-[11px] text-bakery-500 dark:text-bakery-400">Local hoy (<span id="today-day-name">Lunes</span>)</span>
+                            <span id="today-store-hours-text" class="font-semibold text-bakery-950 dark:text-bakery-100">07:30 a 20:30</span>
+                        </div>
+                    </div>
+
+                    <div class="hidden sm:block h-7 w-px bg-bakery-200 dark:bg-night-700"></div>
+
+                    <!-- Estado Delivery -->
+                    <div class="flex items-center gap-2">
+                        <div class="w-8 h-8 rounded-xl bg-bakery-100 dark:bg-night-800 text-bakery-700 dark:text-bakery-300 flex items-center justify-center shrink-0">
+                            <i data-lucide="bike" class="w-4 h-4"></i>
+                        </div>
+                        <div>
+                            <div class="flex items-center gap-1.5">
+                                <span class="text-[11px] text-bakery-500 dark:text-bakery-400">Delivery hoy</span>
+                                <span id="delivery-live-pill" class="px-1.5 py-0.2 rounded text-[10px] font-bold bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300">Activo</span>
+                            </div>
+                            <span id="today-delivery-hours-text" class="font-semibold text-bakery-950 dark:text-bakery-100">08:30 a 13:30 y 17:00 a 20:30</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Botón Ver Horarios Semanales -->
+                <button onclick="openHoursModal()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-bakery-100 hover:bg-bakery-200 dark:bg-night-800 dark:hover:bg-night-700 text-bakery-900 dark:text-bakery-100 text-xs font-semibold transition shrink-0">
+                    <i data-lucide="calendar-days" class="w-3.5 h-3.5 text-bakery-600 dark:text-bakery-400"></i>
+                    <span>Horarios Lun a Dom</span>
+                </button>
+            </div>
+
+            <!-- Botón Ubicación Google Maps -->
+            <div class="md:col-span-4 bg-white dark:bg-night-900 rounded-2xl p-3.5 sm:px-5 border border-bakery-200 dark:border-night-700 shadow-2xs flex items-center justify-between gap-3">
+                <div class="min-w-0">
+                    <span class="block text-[11px] text-bakery-500 dark:text-bakery-400">¿Venís a retirar?</span>
+                    <p id="card-address-short" class="text-xs font-semibold text-bakery-950 dark:text-bakery-100 truncate">Av. Corrientes 1450</p>
+                </div>
+                <a id="btn-google-maps" href="#" target="_blank" rel="noopener noreferrer" onclick="handleMapsClick(event)" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-bakery-700 hover:bg-bakery-800 text-white text-xs font-semibold shadow-xs transition shrink-0">
+                    <i data-lucide="map-pinned" class="w-3.5 h-3.5"></i>
+                    <span>Ver en Maps</span>
+                </a>
+            </div>
+        </div>
+
+        <!-- Banner Bienvenida / Aviso -->
+        <div class="bg-gradient-to-r from-bakery-800 via-bakery-700 to-bakery-600 dark:from-night-850 dark:via-bakery-950 dark:to-bakery-900 rounded-2xl p-5 sm:p-6 text-white mb-6 shadow-md border border-transparent dark:border-bakery-800/60 relative overflow-hidden">
+            <div class="relative z-10 max-w-2xl">
+                <span class="inline-block px-3 py-1 rounded-full bg-white/15 backdrop-blur-xs text-bakery-100 text-xs font-medium mb-2">
+                    🌾 Elaboración artesanal del día
+                </span>
+                <h2 class="font-serif text-2xl sm:text-3xl font-bold mb-1.5">
+                    Armá tu pedido fresco en minutos
+                </h2>
+                <p class="text-bakery-100 text-xs sm:text-sm leading-relaxed">
+                    Elegí tus panes, facturas y cosas ricas por unidad, docena o por peso (1/4 Kg, 1/2 Kg, Kg). Si algún producto figura <span class="underline decoration-bakery-300 font-semibold">Sin Stock</span>, es parte de nuestra carta habitual pero ya se agotó por hoy.
+                </p>
+            </div>
+            <i data-lucide="wheat" class="w-36 h-36 text-white/10 absolute -right-4 -bottom-6 rotate-12 pointer-events-none"></i>
+        </div>
+
+        <div class="flex flex-col lg:flex-row gap-8 items-start">
+            
+            <!-- Columna Izquierda: Filtros y Catálogo -->
+            <div class="flex-1 w-full">
+                <!-- Barra de Búsqueda y Filtros -->
+                <div class="bg-white dark:bg-night-900 p-3.5 rounded-2xl border border-bakery-200 dark:border-night-700 shadow-2xs mb-6 space-y-3">
+                    <div class="relative">
+                        <i data-lucide="search" class="w-4 h-4 text-bakery-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                        <input type="text" id="store-search" oninput="renderStoreProducts()" placeholder="Buscar medialunas, pan de campo, chipá, masitas..." class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-bakery-50 dark:bg-night-800 border border-bakery-200 dark:border-night-700 text-sm text-bakery-950 dark:text-bakery-50 placeholder-bakery-400 focus:outline-none focus:ring-2 focus:ring-bakery-500 focus:bg-white dark:focus:bg-night-850 transition">
+                    </div>
+                    
+                    <!-- Categorías -->
+                    <div id="category-filters" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+                        <!-- Se renderiza dinámicamente -->
+                    </div>
+                </div>
+
+                <!-- Grid de Productos -->
+                <div id="store-products-grid" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4 sm:gap-5">
+                    <!-- Tarjetas de productos dinámicas -->
+                </div>
+
+                <!-- Estado vacío en búsqueda -->
+                <div id="store-empty-state" class="hidden text-center py-14 bg-white dark:bg-night-900 rounded-2xl border border-bakery-200 dark:border-night-700">
+                    <div class="w-14 h-14 rounded-full bg-bakery-100 dark:bg-night-800 text-bakery-600 dark:text-bakery-400 flex items-center justify-center mx-auto mb-3">
+                        <i data-lucide="search-x" class="w-7 h-7"></i>
+                    </div>
+                    <h3 class="font-serif text-lg font-bold text-bakery-900 dark:text-bakery-100">No encontramos ese producto</h3>
+                    <p class="text-sm text-bakery-600 dark:text-bakery-400 mt-1">Probá buscando con otro nombre o seleccionando otra categoría.</p>
+                    <button onclick="resetStoreFilters()" class="mt-4 px-4 py-2 rounded-xl bg-bakery-100 dark:bg-night-800 text-bakery-800 dark:text-bakery-100 text-sm font-semibold hover:bg-bakery-200 dark:hover:bg-night-700 transition">
+                        Ver todos los productos
+                    </button>
+                </div>
+            </div>
+
+            <!-- Columna Derecha: Carrito / Armador de Pedido (Desktop Sticky & Drawer Móvil) -->
+            <aside id="cart-drawer" class="fixed inset-0 z-40 lg:static lg:z-auto lg:w-[390px] xl:w-[410px] shrink-0 hidden lg:block">
+                <!-- Backdrop oscuro en móvil -->
+                <div onclick="toggleMobileCart()" class="fixed inset-0 bg-bakery-950/60 backdrop-blur-xs lg:hidden"></div>
+                
+                <!-- Contenedor del Panel Pedido -->
+                <div class="fixed right-0 top-0 bottom-0 w-full max-w-md bg-white dark:bg-night-900 lg:static lg:rounded-2xl lg:border lg:border-bakery-200 dark:lg:border-night-700 lg:shadow-lg flex flex-col h-full lg:h-auto lg:max-h-[calc(100vh-6.5rem)] lg:sticky lg:top-24 z-10 overflow-hidden">
+                    
+                    <!-- Header Carrito -->
+                    <div class="p-4 sm:p-5 bg-bakery-100/70 dark:bg-night-850 border-b border-bakery-200 dark:border-night-700 flex items-center justify-between">
+                        <div class="flex items-center gap-2.5">
+                            <div class="w-9 h-9 rounded-xl bg-bakery-700 text-white flex items-center justify-center">
+                                <i data-lucide="shopping-bag" class="w-5 h-5"></i>
+                            </div>
+                            <div>
+                                <h3 class="font-serif text-lg font-bold text-bakery-950 dark:text-bakery-50 leading-none">Tu Pedido</h3>
+                                <p id="cart-subtitle" class="text-xs text-bakery-700 dark:text-bakery-400 mt-1">0 productos seleccionados</p>
+                            </div>
+                        </div>
+                        <button onclick="toggleMobileCart()" class="lg:hidden p-2 rounded-xl text-bakery-700 dark:text-bakery-300 hover:bg-bakery-200 dark:hover:bg-night-800">
+                            <i data-lucide="x" class="w-5 h-5"></i>
+                        </button>
+                    </div>
+
+                    <!-- Cuerpo Scrolleable: Ítems + Formulario -->
+                    <div class="flex-1 overflow-y-auto p-4 sm:p-5 space-y-5">
+                        
+                        <!-- Lista de ítems en el carrito -->
+                        <div id="cart-items-list" class="space-y-3">
+                            <!-- Ítems dinámicos -->
+                        </div>
+
+                        <!-- Carrito Vacío -->
+                        <div id="cart-empty-msg" class="text-center py-8 px-4 border-2 border-dashed border-bakery-200 dark:border-night-700 rounded-2xl">
+                            <i data-lucide="croissant" class="w-10 h-10 text-bakery-300 dark:text-night-700 mx-auto mb-2"></i>
+                            <p class="text-sm font-medium text-bakery-800 dark:text-bakery-200">Tu canasta está vacía</p>
+                            <p class="text-xs text-bakery-500 dark:text-bakery-400 mt-1">Agregá productos disponibles del catálogo para armar tu pedido.</p>
+                        </div>
+
+                        <!-- Formulario Datos del Pedido (visible cuando hay ítems) -->
+                        <div id="checkout-form-section" class="hidden space-y-4 pt-3 border-t border-bakery-200 dark:border-night-700">
+                            <h4 class="text-xs font-bold uppercase tracking-wider text-bakery-600 dark:text-bakery-400">Datos para el pedido</h4>
+                            
+                            <!-- Nombre -->
+                            <div>
+                                <label class="block text-xs font-semibold text-bakery-800 dark:text-bakery-200 mb-1">Tu Nombre *</label>
+                                <input type="text" id="order-customer-name" placeholder="Ej: Sofía Martínez" class="w-full px-3.5 py-2 rounded-xl bg-bakery-50 dark:bg-night-800 border border-bakery-200 dark:border-night-700 text-sm text-bakery-950 dark:text-bakery-50 focus:outline-none focus:ring-2 focus:ring-bakery-500 focus:bg-white dark:focus:bg-night-850">
+                            </div>
+
+                            <!-- Modalidad: Retiro o Envío -->
+                            <div>
+                                <label class="block text-xs font-semibold text-bakery-800 dark:text-bakery-200 mb-1.5">¿Cómo lo recibís?</label>
+                                <div class="grid grid-cols-2 gap-2">
+                                    <button type="button" id="btn-delivery-pickup" onclick="setDeliveryMethod('pickup')" class="flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl text-xs font-semibold border-2 border-bakery-600 bg-bakery-100 dark:bg-bakery-900/50 text-bakery-900 dark:text-bakery-100 transition">
+                                        <i data-lucide="store" class="w-3.5 h-3.5"></i>
+                                        Retiro en local
+                                    </button>
+                                    <button type="button" id="btn-delivery-home" onclick="setDeliveryMethod('delivery')" class="flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl text-xs font-semibold border border-bakery-200 dark:border-night-700 bg-white dark:bg-night-800 text-bakery-700 dark:text-bakery-300 hover:bg-bakery-50 dark:hover:bg-night-700 transition">
+                                        <i data-lucide="bike" class="w-3.5 h-3.5"></i>
+                                        Envío a domicilio
+                                    </button>
+                                </div>
+                                <p id="checkout-delivery-hint" class="hidden text-[11px] text-amber-700 dark:text-amber-400 mt-1.5 flex items-center gap-1">
+                                    <i data-lucide="info" class="w-3 h-3 shrink-0"></i>
+                                    <span id="checkout-delivery-hint-text"></span>
+                                </p>
+                            </div>
+
+                            <!-- Dirección (solo si es envío) -->
+                            <div id="delivery-address-field" class="hidden animate-fade-in">
+                                <label class="block text-xs font-semibold text-bakery-800 dark:text-bakery-200 mb-1">Dirección de entrega *</label>
+                                <input type="text" id="order-address" placeholder="Calle, número, piso/depto, entre calles" class="w-full px-3.5 py-2 rounded-xl bg-bakery-50 dark:bg-night-800 border border-bakery-200 dark:border-night-700 text-sm text-bakery-950 dark:text-bakery-50 focus:outline-none focus:ring-2 focus:ring-bakery-500 focus:bg-white dark:focus:bg-night-850">
+                            </div>
+
+                            <!-- Horario y Método de Pago -->
+                            <div class="grid grid-cols-2 gap-2.5">
+                                <div>
+                                    <label class="block text-xs font-semibold text-bakery-800 dark:text-bakery-200 mb-1">Horario aprox.</label>
+                                    <input type="text" id="order-time" placeholder="Ej: Hoy 17:30 hs" class="w-full px-3 py-2 rounded-xl bg-bakery-50 dark:bg-night-800 border border-bakery-200 dark:border-night-700 text-xs sm:text-sm text-bakery-950 dark:text-bakery-50 focus:outline-none focus:ring-2 focus:ring-bakery-500 focus:bg-white dark:focus:bg-night-850">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-semibold text-bakery-800 dark:text-bakery-200 mb-1">Forma de pago</label>
+                                    <select id="order-payment" class="w-full px-3 py-2 rounded-xl bg-bakery-50 dark:bg-night-800 border border-bakery-200 dark:border-night-700 text-xs sm:text-sm text-bakery-950 dark:text-bakery-50 focus:outline-none focus:ring-2 focus:ring-bakery-500 focus:bg-white dark:focus:bg-night-850">
+                                        <option value="Efectivo">Efectivo</option>
+                                        <option value="Transferencia / Mercado Pago">Transferencia / MP</option>
+                                        <option value="Tarjeta en local">Tarjeta en local</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <!-- Notas / Aclaraciones -->
+                            <div>
+                                <label class="block text-xs font-semibold text-bakery-800 dark:text-bakery-200 mb-1">Notas o surtido (opcional)</label>
+                                <textarea id="order-notes" rows="2" placeholder="Ej: Facturas surtidas mitad dulce de leche y mitad pastelera..." class="w-full px-3.5 py-2 rounded-xl bg-bakery-50 dark:bg-night-800 border border-bakery-200 dark:border-night-700 text-xs sm:text-sm text-bakery-950 dark:text-bakery-50 focus:outline-none focus:ring-2 focus:ring-bakery-500 focus:bg-white dark:focus:bg-night-850 resize-none"></textarea>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Footer Carrito: Total y Botón WhatsApp -->
+                    <div id="cart-footer" class="hidden p-4 sm:p-5 bg-bakery-50 dark:bg-night-850 border-t border-bakery-200 dark:border-night-700 space-y-3">
+                        <div class="flex items-center justify-between">
+                            <span class="text-sm font-medium text-bakery-700 dark:text-bakery-300">Total estimado</span>
+                            <span id="cart-total-price" class="font-serif text-2xl font-bold text-bakery-950 dark:text-bakery-50">$ 0</span>
+                        </div>
+                        <button onclick="submitOrderWhatsApp()" class="w-full py-3.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] text-white font-bold text-sm shadow-md shadow-emerald-600/20 flex items-center justify-center gap-2 transition">
+                            <i data-lucide="send" class="w-4 h-4"></i>
+                            <span>Enviar Pedido por WhatsApp</span>
+                        </button>
+                        <p class="text-[11px] text-center text-bakery-500 dark:text-bakery-400">
+                            Al confirmar se descuenta el stock automáticamente y se abre WhatsApp con tu pedido.
+                        </p>
+                    </div>
+                </div>
+            </aside>
+        </div>
+
+        <!-- Barra Flotante Inferior en Móvil cuando hay productos en el carrito -->
+        <div id="mobile-floating-bar" class="fixed bottom-4 left-4 right-4 z-30 lg:hidden hidden">
+            <button onclick="toggleMobileCart()" class="w-full bg-bakery-800 dark:bg-bakery-700 text-white p-3.5 rounded-2xl shadow-xl flex items-center justify-between border border-bakery-600">
+                <div class="flex items-center gap-3">
+                    <span id="floating-bar-count" class="w-7 h-7 rounded-lg bg-bakery-500 text-white font-bold text-sm flex items-center justify-center">0</span>
+                    <span class="text-sm font-semibold">Ver mi pedido</span>
+                </div>
+                <div class="flex items-center gap-2">
+                    <span id="floating-bar-total" class="font-bold text-base">$ 0</span>
+                    <i data-lucide="chevron-up" class="w-4 h-4 text-bakery-200"></i>
+                </div>
+            </button>
+        </div>
+    </main>
+
+    <!-- ===================================================================== -->
+    <!-- VISTA 2: PANEL PANADERO (ADMINISTRACIÓN DE STOCK Y PRODUCTOS)         -->
+    <!-- ===================================================================== -->
+    <section id="view-admin" class="hidden flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 pb-16 animate-fade-in">
+        
+        <!-- Encabezado Admin -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white dark:bg-night-900 p-5 rounded-2xl border border-bakery-200 dark:border-night-700 shadow-2xs mb-6">
+            <div>
+                <div class="flex items-center gap-2">
+                    <span class="px-2.5 py-0.5 rounded-md bg-bakery-800 dark:bg-bakery-700 text-white text-xs font-bold uppercase tracking-wider">Modo Panadero</span>
+                    <h2 class="font-serif text-2xl font-bold text-bakery-950 dark:text-bakery-50">Control de Stock y Catálogo</h2>
+                </div>
+                <p class="text-sm text-bakery-600 dark:text-bakery-400 mt-1">
+                    Ajustá cantidades del día o marcá productos como <strong class="text-red-700 dark:text-red-400">"Sin Stock"</strong> para que sigan visibles en la web como agotados.
+                </p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2.5">
+                <button onclick="openProductModal()" class="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-bakery-700 hover:bg-bakery-800 text-white text-sm font-semibold shadow-xs transition">
+                    <i data-lucide="plus-circle" class="w-4 h-4"></i>
+                    <span>Nuevo Producto</span>
+                </button>
+                <button onclick="toggleSettingsPanel()" class="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-bakery-100 hover:bg-bakery-200 dark:bg-night-800 dark:hover:bg-night-700 text-bakery-900 dark:text-bakery-100 text-sm font-semibold border border-bakery-200 dark:border-night-700 transition">
+                    <i data-lucide="settings" class="w-4 h-4"></i>
+                    <span>Horarios, Maps y Local</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Tarjetas de Resumen Rápido -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mb-6">
+            <div class="bg-white dark:bg-night-900 p-4 rounded-2xl border border-bakery-200 dark:border-night-700 shadow-2xs">
+                <p class="text-xs font-medium text-bakery-500 dark:text-bakery-400">Total en Catálogo</p>
+                <p id="stat-total-products" class="text-2xl font-bold text-bakery-950 dark:text-bakery-50 mt-1">0</p>
+            </div>
+            <div class="bg-white dark:bg-night-900 p-4 rounded-2xl border border-emerald-200 dark:border-emerald-900/60 shadow-2xs">
+                <p class="text-xs font-medium text-emerald-700 dark:text-emerald-400">Disponibles Hoy</p>
+                <p id="stat-available-products" class="text-2xl font-bold text-emerald-700 dark:text-emerald-400 mt-1">0</p>
+            </div>
+            <div class="bg-white dark:bg-night-900 p-4 rounded-2xl border border-red-200 dark:border-red-900/60 shadow-2xs">
+                <p class="text-xs font-medium text-red-700 dark:text-red-400">Marcados Sin Stock</p>
+                <p id="stat-out-products" class="text-2xl font-bold text-red-700 dark:text-red-400 mt-1">0</p>
+            </div>
+            <div class="bg-white dark:bg-night-900 p-4 rounded-2xl border border-amber-200 dark:border-amber-900/60 shadow-2xs">
+                <p class="text-xs font-medium text-amber-700 dark:text-amber-400">Stock Bajo (≤ 5)</p>
+                <p id="stat-low-products" class="text-2xl font-bold text-amber-700 dark:text-amber-400 mt-1">0</p>
+            </div>
+        </div>
+
+        <!-- Panel Desplegable Configuración del Negocio, Maps y Horarios -->
+        <div id="admin-settings-panel" class="hidden bg-white dark:bg-night-900 p-5 sm:p-6 rounded-2xl border border-bakery-300 dark:border-night-700 shadow-md mb-6 animate-fade-in space-y-6">
+            <div class="flex items-center justify-between pb-3 border-b border-bakery-200 dark:border-night-700">
+                <h3 class="font-serif text-lg font-bold text-bakery-950 dark:text-bakery-50 flex items-center gap-2">
+                    <i data-lucide="store" class="w-5 h-5 text-bakery-600 dark:text-bakery-400"></i>
+                    Datos de la Panadería, Ubicación Maps y Horarios
+                </h3>
+                <button onclick="toggleSettingsPanel()" class="text-bakery-500 hover:text-bakery-800 dark:hover:text-bakery-200">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <!-- Datos Básicos + Google Maps -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                <div>
+                    <label class="block text-xs font-semibold text-bakery-800 dark:text-bakery-200 mb-1">Nombre de la Panadería</label>
+                    <input type="text" id="cfg-name" class="w-full px-3.5 py-2 rounded-xl bg-bakery-50 dark:bg-night-800 border border-bakery-200 dark:border-night-700 text-sm dark:text-bakery-50">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-bakery-800 dark:text-bakery-200 mb-1">WhatsApp Pedidos (con cód. país)</label>
+                    <input type="text" id="cfg-whatsapp" placeholder="Ej: 5491122334455" class="w-full px-3.5 py-2 rounded-xl bg-bakery-50 dark:bg-night-800 border border-bakery-200 dark:border-night-700 text-sm dark:text-bakery-50">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-bakery-800 dark:text-bakery-200 mb-1">Dirección Escrita</label>
+                    <input type="text" id="cfg-address" placeholder="Ej: Av. Corrientes 1450" class="w-full px-3.5 py-2 rounded-xl bg-bakery-50 dark:bg-night-800 border border-bakery-200 dark:border-night-700 text-sm dark:text-bakery-50">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-bakery-800 dark:text-bakery-200 mb-1">Estado Manual & PIN Admin</label>
+                    <div class="flex gap-2">
+                        <select id="cfg-open" class="flex-1 px-3 py-2 rounded-xl bg-bakery-50 dark:bg-night-800 border border-bakery-200 dark:border-night-700 text-sm dark:text-bakery-50">
+                            <option value="auto">Automático (según horario)</option>
+                            <option value="true">Forzar Abierto</option>
+                            <option value="false">Forzar Cerrado</option>
+                        </select>
+                        <input type="text" id="cfg-pin" maxlength="6" placeholder="PIN" title="PIN de acceso al panel" class="w-20 px-3 py-2 rounded-xl bg-bakery-50 dark:bg-night-800 border border-bakery-200 dark:border-night-700 text-sm text-center font-mono dark:text-bakery-50">
+                    </div>
+                </div>
+            </div>
+
+            <!-- URL de Google Maps -->
+            <div class="p-4 rounded-xl bg-bakery-50 dark:bg-night-850 border border-bakery-200 dark:border-night-700">
+                <label class="block text-xs font-bold text-bakery-900 dark:text-bakery-100 mb-1 flex items-center gap-1.5">
+                    <i data-lucide="map-pinned" class="w-4 h-4 text-bakery-600 dark:text-bakery-400"></i>
+                    Enlace (URL) de Google Maps de tu Panadería
+                </label>
+                <p class="text-[11px] text-bakery-600 dark:text-bakery-400 mb-2">
+                    Buscá tu local en Google Maps, tocá <strong>"Compartir" -> "Copiar vínculo"</strong> y pegalo acá para que el botón "Ver en Maps" lleve directo a tu puerta.
+                </p>
+                <div class="flex flex-col sm:flex-row gap-2">
+                    <input type="url" id="cfg-maps-url" placeholder="https://maps.app.goo.gl/... o https://www.google.com/maps/..." class="flex-1 px-3.5 py-2 rounded-xl bg-white dark:bg-night-800 border border-bakery-200 dark:border-night-700 text-xs sm:text-sm dark:text-bakery-50">
+                    <button type="button" onclick="testMapsUrl()" class="px-4 py-2 rounded-xl bg-bakery-200 hover:bg-bakery-300 dark:bg-night-700 dark:hover:bg-night-600 text-bakery-900 dark:text-bakery-100 text-xs font-semibold flex items-center justify-center gap-1.5 transition shrink-0">
+                        <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+                        Probar enlace
+                    </button>
+                </div>
+            </div>
+
+            <!-- Gestor de Horarios Semanales (Atención y Delivery) -->
+            <div class="border-t border-bakery-200 dark:border-night-700 pt-5">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+                    <div>
+                        <h4 class="font-serif text-base font-bold text-bakery-950 dark:text-bakery-50 flex items-center gap-2">
+                            <i data-lucide="calendar-clock" class="w-4 h-4 text-bakery-600 dark:text-bakery-400"></i>
+                            Horarios Semanales (Lunes a Domingo)
+                        </h4>
+                        <p class="text-xs text-bakery-600 dark:text-bakery-400">Configurá si trabajás de corrido o cortado (mañana y tarde) cada día.</p>
+                    </div>
+
+                    <!-- Selector de Pestaña: Atención Local vs Delivery -->
+                    <div class="inline-flex p-1 rounded-xl bg-bakery-100 dark:bg-night-800 border border-bakery-200 dark:border-night-700 self-start">
+                        <button type="button" id="tab-sched-store" onclick="switchScheduleTab('store')" class="px-3.5 py-1.5 rounded-lg text-xs font-bold bg-bakery-700 text-white shadow-2xs transition">
+                            🏪 Atención en Local
+                        </button>
+                        <button type="button" id="tab-sched-delivery" onclick="switchScheduleTab('delivery')" class="px-3.5 py-1.5 rounded-lg text-xs font-bold text-bakery-800 dark:text-bakery-300 hover:text-bakery-950 transition">
+                            🛵 Horarios Delivery
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Botones rápidos de copiado -->
+                <div class="flex flex-wrap items-center gap-2 mb-3">
+                    <span class="text-[11px] font-medium text-bakery-600 dark:text-bakery-400">Atajos rápidos:</span>
+                    <button type="button" onclick="copyMondaySchedule('weekdays')" class="px-2.5 py-1 rounded-lg bg-bakery-100 hover:bg-bakery-200 dark:bg-night-800 dark:hover:bg-night-700 text-[11px] font-semibold text-bakery-800 dark:text-bakery-200 transition">
+                        Copiar Lunes a Lun-Sáb
+                    </button>
+                    <button type="button" onclick="copyMondaySchedule('all')" class="px-2.5 py-1 rounded-lg bg-bakery-100 hover:bg-bakery-200 dark:bg-night-800 dark:hover:bg-night-700 text-[11px] font-semibold text-bakery-800 dark:text-bakery-200 transition">
+                        Copiar Lunes a toda la semana
+                    </button>
+                </div>
+
+                <!-- Lista de 7 días editable -->
+                <div id="schedule-editor-rows" class="space-y-2.5">
+                    <!-- Filas Lunes a Domingo generadas por JS -->
+                </div>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-bakery-200 dark:border-night-700">
+                <button type="button" onclick="resetDemoData()" class="text-xs font-medium text-red-600 dark:text-red-400 hover:underline">
+                    Restaurar catálogo y horarios de ejemplo
+                </button>
+                <button type="button" onclick="saveBusinessSettings()" class="px-6 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold shadow-xs transition">
+                    Guardar Toda la Configuración
+                </button>
+            </div>
+        </div>
+
+        <!-- Buscador Admin -->
+        <div class="bg-white dark:bg-night-900 p-4 rounded-t-2xl border border-bakery-200 dark:border-night-700 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="relative flex-1 max-w-md">
+                <i data-lucide="search" class="w-4 h-4 text-bakery-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                <input type="text" id="admin-search" oninput="renderAdminProducts()" placeholder="Filtrar productos en inventario..." class="w-full pl-10 pr-4 py-2 rounded-xl bg-bakery-50 dark:bg-night-800 border border-bakery-200 dark:border-night-700 text-sm dark:text-bakery-50 focus:outline-none focus:ring-2 focus:ring-bakery-500">
+            </div>
+            <div class="flex items-center gap-2 text-xs text-bakery-600 dark:text-bakery-400">
+                <span class="inline-block w-2.5 h-2.5 rounded-full bg-red-500"></span>
+                <span>Los productos "Sin Stock" siguen visibles en la tienda como agotados.</span>
+            </div>
+        </div>
+
+        <!-- Lista / Tabla de Gestión Rápida de Stock -->
+        <div class="bg-white dark:bg-night-900 border-x border-b border-bakery-200 dark:border-night-700 rounded-b-2xl shadow-2xs overflow-hidden">
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                    <thead>
+                        <tr class="bg-bakery-100/70 dark:bg-night-850 border-b border-bakery-200 dark:border-night-700 text-xs font-bold uppercase tracking-wider text-bakery-700 dark:text-bakery-300">
+                            <th class="py-3.5 px-4">Producto</th>
+                            <th class="py-3.5 px-4">Precio</th>
+                            <th class="py-3.5 px-4 text-center">Cantidad en Stock</th>
+                            <th class="py-3.5 px-4 text-center">Estado en Tienda</th>
+                            <th class="py-3.5 px-4 text-right">Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody id="admin-products-tbody" class="divide-y divide-bakery-100 dark:divide-night-800 text-sm">
+                        <!-- Filas generadas dinámicamente -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL 1: ACCESO CON PIN AL PANEL PANADERO                             -->
+    <!-- ===================================================================== -->
+    <div id="modal-pin" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-bakery-950/60 backdrop-blur-xs">
+        <div class="bg-white dark:bg-night-900 rounded-2xl max-w-sm w-full p-6 shadow-2xl border border-bakery-200 dark:border-night-700 animate-fade-in">
+            <div class="w-12 h-12 rounded-2xl bg-bakery-100 dark:bg-night-800 text-bakery-700 dark:text-bakery-300 flex items-center justify-center mx-auto mb-3">
+                <i data-lucide="lock" class="w-6 h-6"></i>
+            </div>
+            <h3 class="font-serif text-xl font-bold text-center text-bakery-950 dark:text-bakery-50">Acceso Panel Panadero</h3>
+            <p class="text-xs text-center text-bakery-600 dark:text-bakery-400 mt-1">
+                Ingresá tu PIN para administrar stock y productos.
+            </p>
+            <div class="mt-4">
+                <input type="password" id="pin-input" maxlength="6" onkeydown="if(event.key==='Enter') verifyPin()" placeholder="••••" class="w-full text-center text-2xl tracking-[0.5em] font-mono py-3 rounded-xl bg-bakery-50 dark:bg-night-800 border border-bakery-300 dark:border-night-700 dark:text-white focus:outline-none focus:ring-2 focus:ring-bakery-600">
+                <p id="pin-hint-text" class="text-[11px] text-center text-bakery-500 dark:text-bakery-400 mt-2 bg-bakery-100/70 dark:bg-night-800 py-1 px-2 rounded-lg">
+                    💡 PIN de prueba por defecto: <strong class="font-mono text-bakery-800 dark:text-bakery-200">1234</strong>
+                </p>
+            </div>
+            <div class="grid grid-cols-2 gap-2.5 mt-5">
+                <button onclick="closePinModal()" class="py-2.5 rounded-xl border border-bakery-200 dark:border-night-700 text-sm font-semibold text-bakery-700 dark:text-bakery-300 hover:bg-bakery-50 dark:hover:bg-night-800">
+                    Cancelar
+                </button>
+                <button onclick="verifyPin()" class="py-2.5 rounded-xl bg-bakery-700 hover:bg-bakery-800 text-white text-sm font-semibold shadow-xs">
+                    Entrar
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL 2: AGREGAR / EDITAR PRODUCTO                                    -->
+    <!-- ===================================================================== -->
+    <div id="modal-product" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-bakery-950/60 backdrop-blur-xs overflow-y-auto">
+        <div class="bg-white dark:bg-night-900 rounded-2xl max-w-lg w-full p-5 sm:p-6 shadow-2xl border border-bakery-200 dark:border-night-700 my-auto animate-fade-in">
+            <div class="flex items-center justify-between pb-3 mb-4 border-b border-bakery-200 dark:border-night-700">
+                <h3 id="modal-product-title" class="font-serif text-xl font-bold text-bakery-950 dark:text-bakery-50">Nuevo Producto</h3>
+                <button onclick="closeProductModal()" class="p-1.5 rounded-lg text-bakery-500 hover:bg-bakery-100 dark:hover:bg-night-800">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <form id="product-form" onsubmit="saveProductForm(event)" class="space-y-4">
+                <input type="hidden" id="prod-id">
+                
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <div class="sm:col-span-2">
+                        <label class="block text-xs font-semibold text-bakery-800 dark:text-bakery-200 mb-1">Nombre del producto *</label>
+                        <input type="text" id="prod-name" required placeholder="Ej: Masitas Finas Surtidas" class="w-full px-3.5 py-2 rounded-xl bg-bakery-50 dark:bg-night-800 border border-bakery-200 dark:border-night-700 text-sm dark:text-bakery-50 focus:outline-none focus:ring-2 focus:ring-bakery-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-bakery-800 dark:text-bakery-200 mb-1">Categoría *</label>
+                        <select id="prod-category" class="w-full px-3 py-2 rounded-xl bg-bakery-50 dark:bg-night-800 border border-bakery-200 dark:border-night-700 text-sm dark:text-bakery-50 focus:outline-none focus:ring-2 focus:ring-bakery-500">
+                            <option value="Facturas y Dulces">Facturas y Dulces</option>
+                            <option value="Panificados">Panificados</option>
+                            <option value="Tortas y Tartas">Tortas y Tartas</option>
+                            <option value="Sandwiches y Salados">Sandwiches y Salados</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-3 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-bakery-800 dark:text-bakery-200 mb-1">Precio ($) *</label>
+                        <input type="number" id="prod-price" required min="0" step="50" placeholder="3800" class="w-full px-3.5 py-2 rounded-xl bg-bakery-50 dark:bg-night-800 border border-bakery-200 dark:border-night-700 text-sm dark:text-bakery-50 focus:outline-none focus:ring-2 focus:ring-bakery-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-bakery-800 dark:text-bakery-200 mb-1">Unidad de venta</label>
+                        <select id="prod-unit" class="w-full px-3 py-2 rounded-xl bg-bakery-50 dark:bg-night-800 border border-bakery-200 dark:border-night-700 text-sm dark:text-bakery-50 focus:outline-none focus:ring-2 focus:ring-bakery-500">
+                            <option value="x Unidad">x Unidad</option>
+                            <option value="x 1/4 Kg">x 1/4 Kg (250g)</option>
+                            <option value="x 1/2 Kg">x 1/2 Kg (500g)</option>
+                            <option value="x Kg">x Kg</option>
+                            <option value="x Docena">x Docena</option>
+                            <option value="x Media Docena">x Media Docena</option>
+                            <option value="x Bandeja">x Bandeja</option>
+                            <option value="x Porción">x Porción</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-bakery-800 dark:text-bakery-200 mb-1">Stock Inicial *</label>
+                        <input type="number" id="prod-stock" required min="0" value="10" class="w-full px-3.5 py-2 rounded-xl bg-bakery-50 dark:bg-night-800 border border-bakery-200 dark:border-night-700 text-sm dark:text-bakery-50 focus:outline-none focus:ring-2 focus:ring-bakery-500">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-bakery-800 dark:text-bakery-200 mb-1">Descripción breve</label>
+                    <input type="text" id="prod-desc" placeholder="Ej: Hojaldre artesanal con almíbar suave, recién horneadas." class="w-full px-3.5 py-2 rounded-xl bg-bakery-50 dark:bg-night-800 border border-bakery-200 dark:border-night-700 text-sm dark:text-bakery-50 focus:outline-none focus:ring-2 focus:ring-bakery-500">
+                </div>
+
+                <!-- Selector Rápido de Imagen o URL -->
+                <div>
+                    <label class="block text-xs font-semibold text-bakery-800 dark:text-bakery-200 mb-1">Foto del producto (elegí una rápida o pegá URL)</label>
+                    <div class="flex gap-2 overflow-x-auto pb-2 mb-1.5" id="preset-images-picker">
+                        <!-- Miniaturas predefinidas -->
+                    </div>
+                    <input type="url" id="prod-image" placeholder="https://..." class="w-full px-3.5 py-2 rounded-xl bg-bakery-50 dark:bg-night-800 border border-bakery-200 dark:border-night-700 text-xs dark:text-bakery-50 focus:outline-none focus:ring-2 focus:ring-bakery-500">
+                </div>
+
+                <!-- Switch Sin Stock -->
+                <div class="flex items-center justify-between p-3 rounded-xl bg-bakery-50 dark:bg-night-850 border border-bakery-200 dark:border-night-700">
+                    <div>
+                        <p class="text-xs font-bold text-bakery-900 dark:text-bakery-100">Marcar como "Sin Stock" ahora</p>
+                        <p class="text-[11px] text-bakery-600 dark:text-bakery-400">Seguirá visible en el catálogo con cartel de agotado.</p>
+                    </div>
+                    <label class="relative inline-flex items-center cursor-pointer">
+                        <input type="checkbox" id="prod-force-out" class="sr-only peer">
+                        <div class="w-11 h-6 bg-bakery-300 dark:bg-night-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-red-600"></div>
+                    </label>
+                </div>
+
+                <div class="flex justify-end gap-2.5 pt-2">
+                    <button type="button" onclick="closeProductModal()" class="px-4 py-2.5 rounded-xl border border-bakery-200 dark:border-night-700 text-sm font-semibold text-bakery-700 dark:text-bakery-300 hover:bg-bakery-50 dark:hover:bg-night-800">
+                        Cancelar
+                    </button>
+                    <button type="submit" class="px-5 py-2.5 rounded-xl bg-bakery-700 hover:bg-bakery-800 text-white text-sm font-semibold shadow-xs">
+                        Guardar Producto
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL 3: COMPROBANTE DE PEDIDO ENVIADO                                -->
+    <!-- ===================================================================== -->
+    <div id="modal-order-success" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-bakery-950/60 backdrop-blur-xs">
+        <div class="bg-white dark:bg-night-900 rounded-2xl max-w-md w-full p-6 shadow-2xl border border-bakery-200 dark:border-night-700 animate-fade-in">
+            <div class="w-14 h-14 rounded-full bg-emerald-100 dark:bg-emerald-950 text-emerald-600 dark:text-emerald-400 flex items-center justify-center mx-auto mb-3">
+                <i data-lucide="check-circle-2" class="w-8 h-8"></i>
+            </div>
+            <h3 class="font-serif text-2xl font-bold text-center text-bakery-950 dark:text-bakery-50">¡Pedido Armado!</h3>
+            <p class="text-xs text-center text-bakery-600 dark:text-bakery-400 mt-1">
+                Actualizamos el stock disponible y preparamos tu mensaje para WhatsApp.
+            </p>
+            
+            <div class="mt-4 p-3.5 rounded-xl bg-bakery-50 dark:bg-night-850 border border-bakery-200 dark:border-night-700 text-xs font-mono text-bakery-900 dark:text-bakery-100 whitespace-pre-wrap max-h-52 overflow-y-auto" id="order-receipt-preview"></div>
+
+            <div class="flex flex-col gap-2 mt-5">
+                <a id="btn-reopen-whatsapp" href="#" target="_blank" rel="noopener noreferrer" class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm text-center flex items-center justify-center gap-2 shadow-xs">
+                    <i data-lucide="external-link" class="w-4 h-4"></i>
+                    Abrir WhatsApp nuevamente
+                </a>
+                <button onclick="copyOrderText()" class="w-full py-2.5 rounded-xl bg-bakery-100 hover:bg-bakery-200 dark:bg-night-800 dark:hover:bg-night-700 text-bakery-900 dark:text-bakery-100 font-semibold text-xs">
+                    Copiar texto del pedido
+                </button>
+                <button onclick="closeSuccessModal()" class="w-full py-2 text-xs font-medium text-bakery-500 dark:text-bakery-400 hover:text-bakery-800 dark:hover:text-bakery-200">
+                    Volver a la tienda
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL 4: HORARIOS COMPLETOS DE LUNES A DOMINGO (LOCAL Y DELIVERY)     -->
+    <!-- ===================================================================== -->
+    <div id="modal-hours" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-bakery-950/60 backdrop-blur-xs overflow-y-auto">
+        <div class="bg-white dark:bg-night-900 rounded-2xl max-w-2xl w-full p-5 sm:p-6 shadow-2xl border border-bakery-200 dark:border-night-700 my-auto animate-fade-in">
+            <div class="flex items-center justify-between pb-3 mb-4 border-b border-bakery-200 dark:border-night-700">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-9 h-9 rounded-xl bg-bakery-100 dark:bg-night-800 text-bakery-700 dark:text-bakery-300 flex items-center justify-center">
+                        <i data-lucide="calendar-days" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-serif text-xl font-bold text-bakery-950 dark:text-bakery-50 leading-none">Horarios de la Semana</h3>
+                        <p class="text-xs text-bakery-600 dark:text-bakery-400 mt-1">Atención al público y envíos a domicilio</p>
+                    </div>
+                </div>
+                <button onclick="closeHoursModal()" class="p-1.5 rounded-lg text-bakery-500 hover:bg-bakery-100 dark:hover:bg-night-800">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <div class="overflow-x-auto rounded-xl border border-bakery-200 dark:border-night-700">
+                <table class="w-full text-left border-collapse text-xs sm:text-sm">
+                    <thead>
+                        <tr class="bg-bakery-100/80 dark:bg-night-850 border-b border-bakery-200 dark:border-night-700 text-bakery-800 dark:text-bakery-200 font-bold">
+                            <th class="py-3 px-3.5">Día</th>
+                            <th class="py-3 px-3.5">🏪 Atención en Local</th>
+                            <th class="py-3 px-3.5">🛵 Horario Delivery</th>
+                        </tr>
+                    </thead>
+                    <tbody id="public-weekly-hours-tbody" class="divide-y divide-bakery-100 dark:divide-night-800">
+                        <!-- Filas Lunes a Domingo -->
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="mt-4 flex flex-col sm:flex-row items-center justify-between gap-3">
+                <a id="modal-hours-maps-btn" href="#" target="_blank" rel="noopener noreferrer" onclick="handleMapsClick(event)" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-bakery-100 hover:bg-bakery-200 dark:bg-night-800 dark:hover:bg-night-700 text-bakery-900 dark:text-bakery-100 text-xs font-semibold transition">
+                    <i data-lucide="map-pinned" class="w-4 h-4 text-bakery-600 dark:text-bakery-400"></i>
+                    <span>Abrir ubicación en Google Maps</span>
+                </a>
+                <button onclick="closeHoursModal()" class="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-bakery-700 hover:bg-bakery-800 text-white text-xs font-semibold">
+                    Entendido
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-bakery-100 dark:bg-night-900 border-t border-bakery-200 dark:border-night-700 py-6 mt-auto transition-colors">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-bakery-700 dark:text-bakery-400">
+            <p>© <span id="footer-year"></span> <strong id="footer-bakery-name" class="text-bakery-900 dark:text-bakery-200">Panadería La Espiga</strong> — Todos los derechos reservados.</p>
+            <div class="flex items-center gap-4">
+                <button onclick="openHoursModal()" class="inline-flex items-center gap-1 hover:text-bakery-950 dark:hover:text-bakery-100 font-medium underline decoration-bakery-300 dark:decoration-night-700">
+                    <i data-lucide="clock" class="w-3.5 h-3.5"></i>
+                    Horarios
+                </button>
+                <a id="footer-maps-link" href="#" target="_blank" rel="noopener noreferrer" onclick="handleMapsClick(event)" class="inline-flex items-center gap-1 hover:text-bakery-950 dark:hover:text-bakery-100 font-medium underline decoration-bakery-300 dark:decoration-night-700">
+                    <i data-lucide="map-pin" class="w-3.5 h-3.5"></i>
+                    Ubicación Maps
+                </a>
+                <button onclick="handleAdminButtonClick()" class="inline-flex items-center gap-1.5 hover:text-bakery-950 dark:hover:text-bakery-100 font-medium underline decoration-bakery-300 dark:decoration-night-700">
+                    <i data-lucide="lock" class="w-3.5 h-3.5"></i>
+                    Control de Stock
+                </button>
+            </div>
+        </div>
+    </footer>
+
+    <!-- ===================================================================== -->
+    <!-- LÓGICA DE LA APLICACIÓN (JAVASCRIPT)                                  -->
+    <!-- ===================================================================== -->
+    <script>
+        // --- 1. CONFIGURACIÓN Y DATOS INICIALES ---
+        const STORAGE_KEYS = {
+            PRODUCTS: 'panaderia_artesanal_products_v2',
+            SETTINGS: 'panaderia_artesanal_settings_v2',
+            CART: 'panaderia_artesanal_cart_v2',
+            THEME: 'panaderia_artesanal_theme_v1'
+        };
+
+        const DAYS_OF_WEEK = [
+            { key: 'lun', label: 'Lunes', jsDay: 1 },
+            { key: 'mar', label: 'Martes', jsDay: 2 },
+            { key: 'mie', label: 'Miércoles', jsDay: 3 },
+            { key: 'jue', label: 'Jueves', jsDay: 4 },
+            { key: 'vie', label: 'Viernes', jsDay: 5 },
+            { key: 'sab', label: 'Sábado', jsDay: 6 },
+            { key: 'dom', label: 'Domingo', jsDay: 0 }
+        ];
+
+        const PRESET_IMAGES = [
+            { label: 'Medialunas', url: 'https://images.unsplash.com/photo-1555507036-ab1f4038808a?auto=format&fit=crop&w=600&q=80' },
+            { label: 'Pan Masa Madre', url: 'https://images.unsplash.com/photo-1585478259715-876acc5be8eb?auto=format&fit=crop&w=600&q=80' },
+            { label: 'Facturas Surtidas', url: 'https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=600&q=80' },
+            { label: 'Baguette / Flautas', url: 'https://images.unsplash.com/photo-1549931319-a545dcf3bc73?auto=format&fit=crop&w=600&q=80' },
+            { label: 'Tarta Dulce', url: 'https://images.unsplash.com/photo-1519915028121-7d3463d20b13?auto=format&fit=crop&w=600&q=80' },
+            { label: 'Sándwiches', url: 'https://images.unsplash.com/photo-1528735602780-2552fd46c7af?auto=format&fit=crop&w=600&q=80' }
+        ];
+
+        function createDefaultWeekSchedule(type) {
+            const sched = {};
+            DAYS_OF_WEEK.forEach(d => {
+                if (type === 'store') {
+                    // Ejemplo: Lun a Sáb horario cortado, Domingo medio día corrido
+                    if (d.key === 'dom') {
+                        sched[d.key] = { mode: 'corrido', open1: '08:00', close1: '13:30', open2: '17:00', close2: '20:30' };
+                    } else {
+                        sched[d.key] = { mode: 'cortado', open1: '07:30', close1: '13:30', open2: '16:30', close2: '20:30' };
+                    }
+                } else {
+                    // Delivery: Lun a Sáb cortado, Domingo cerrado
+                    if (d.key === 'dom') {
+                        sched[d.key] = { mode: 'cerrado', open1: '09:00', close1: '13:00', open2: '17:30', close2: '20:00' };
+                    } else {
+                        sched[d.key] = { mode: 'cortado', open1: '08:30', close1: '13:00', open2: '17:00', close2: '20:00' };
+                    }
+                }
+            });
+            return sched;
+        }
+
+        const DEFAULT_SETTINGS = {
+            name: 'Panadería La Espiga',
+            whatsapp: '5491112345678',
+            address: 'Av. Corrientes 1450, CABA',
+            mapsUrl: 'https://www.google.com/maps/search/?api=1&query=Av.+Corrientes+1450+Buenos+Aires',
+            openMode: 'auto', // 'auto' | 'true' | 'false'
+            pin: '1234',
+            storeSchedule: createDefaultWeekSchedule('store'),
+            deliverySchedule: createDefaultWeekSchedule('delivery')
+        };
+
+        const DEFAULT_PRODUCTS = [
+            {
+                id: 'p1',
+                name: 'Medialunas de Manteca',
+                category: 'Facturas y Dulces',
+                price: 5400,
+                unit: 'x Docena',
+                stock: 14,
+                outOfStock: false,
+                description: 'Clásicas medialunas hojaldradas con manteca de primera calidad y almíbar suave.',
+                image: 'https://images.unsplash.com/photo-1555507036-ab1f4038808a?auto=format&fit=crop&w=600&q=80'
+            },
+            {
+                id: 'p2',
+                name: 'Masitas Finas Surtidas',
+                category: 'Facturas y Dulces',
+                price: 3900,
+                unit: 'x 1/4 Kg',
+                stock: 10,
+                outOfStock: false,
+                description: 'Bocados artesanales con dulce de leche, crema moka, chocolate y frutas (250g por porción).',
+                image: 'https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=600&q=80'
+            },
+            {
+                id: 'p3',
+                name: 'Pan de Campo Masa Madre',
+                category: 'Panificados',
+                price: 3200,
+                unit: 'x Unidad',
+                stock: 4,
+                outOfStock: false,
+                description: 'Fermentación natural de 24 hs. Corteza crocante y miga aireada (800g aprox).',
+                image: 'https://images.unsplash.com/photo-1585478259715-876acc5be8eb?auto=format&fit=crop&w=600&q=80'
+            },
+            {
+                id: 'p4',
+                name: 'Cremonas Hojaldradas',
+                category: 'Panificados',
+                price: 2900,
+                unit: 'x Unidad',
+                stock: 0,
+                outOfStock: true,
+                description: 'Nuestra especialidad de la casa, tierna por dentro y dorada por fuera. ¡Vuelve mañana!',
+                image: 'https://images.unsplash.com/photo-1608198093002-ad4e005484ec?auto=format&fit=crop&w=600&q=80'
+            },
+            {
+                id: 'p5',
+                name: 'Pasta Frola de Membrillo',
+                category: 'Tortas y Tartas',
+                price: 6500,
+                unit: 'x Unidad',
+                stock: 3,
+                outOfStock: false,
+                description: 'Masa frola casera con abundante dulce de membrillo artesanal y coco rallado.',
+                image: 'https://images.unsplash.com/photo-1519915028121-7d3463d20b13?auto=format&fit=crop&w=600&q=80'
+            },
+            {
+                id: 'p6',
+                name: 'Sándwiches de Miga Surtidos',
+                category: 'Sandwiches y Salados',
+                price: 9600,
+                unit: 'x Docena',
+                stock: 6,
+                outOfStock: false,
+                description: 'Jamón y queso, primavera, huevo y aceitunas en pan de miga súper fresco.',
+                image: 'https://images.unsplash.com/photo-1528735602780-2552fd46c7af?auto=format&fit=crop&w=600&q=80'
+            },
+            {
+                id: 'p7',
+                name: 'Chipá Artesanal Calentito',
+                category: 'Sandwiches y Salados',
+                price: 2400,
+                unit: 'x 1/4 Kg',
+                stock: 0,
+                outOfStock: true,
+                description: 'Elaborados con fécula de mandioca y mucho queso estacionado.',
+                image: 'https://images.unsplash.com/photo-1598373182133-52452f7691ef?auto=format&fit=crop&w=600&q=80'
+            },
+            {
+                id: 'p8',
+                name: 'Pan Flauta / Mignones',
+                category: 'Panificados',
+                price: 2400,
+                unit: 'x Kg',
+                stock: 15,
+                outOfStock: false,
+                description: 'Pan francés tradicional horneado en varias tandas durante el día.',
+                image: 'https://images.unsplash.com/photo-1549931319-a545dcf3bc73?auto=format&fit=crop&w=600&q=80'
+            }
+        ];
+
+        // --- 2. ESTADO GLOBAL ---
+        let products = [];
+        let settings = JSON.parse(JSON.stringify(DEFAULT_SETTINGS));
+        let cart = {}; // { productId: quantity }
+        let selectedCategory = 'Todos';
+        let deliveryMethod = 'pickup'; // 'pickup' | 'delivery'
+        let isAdminAuthenticated = false;
+        let lastOrderMessage = '';
+        let activeScheduleTab = 'store'; // 'store' | 'delivery'
+        let draftSchedules = {
+            store: createDefaultWeekSchedule('store'),
+            delivery: createDefaultWeekSchedule('delivery')
+        };
+
+        // --- 3. INICIALIZACIÓN Y TEMA CLARO / OSCURO ---
+        initTheme();
+
+        window.addEventListener('DOMContentLoaded', () => {
+            loadState();
+            document.getElementById('footer-year').textContent = new Date().getFullYear();
+            updateThemeIcons();
+            renderPresetImagesPicker();
+            applySettingsToUI();
+            renderCategoryFilters();
+            renderStoreProducts();
+            renderCart();
+            lucide.createIcons();
+
+            // Actualizar estado abierto/cerrado cada minuto
+            setInterval(applySettingsToUI, 60000);
+        });
+
+        function initTheme() {
+            const savedTheme = localStorage.getItem(STORAGE_KEYS.THEME);
+            const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+            if (savedTheme === 'dark' || (!savedTheme && prefersDark)) {
+                document.documentElement.classList.add('dark');
+            } else {
+                document.documentElement.classList.remove('dark');
+            }
+        }
+
+        function toggleTheme() {
+            const isDark = document.documentElement.classList.toggle('dark');
+            localStorage.setItem(STORAGE_KEYS.THEME, isDark ? 'dark' : 'light');
+            updateThemeIcons();
+            showToast(isDark ? 'Modo oscuro activado' : 'Modo claro activado', 'info');
+        }
+
+        function updateThemeIcons() {
+            const isDark = document.documentElement.classList.contains('dark');
+            const moonIcon = document.getElementById('theme-icon-moon');
+            const sunIcon = document.getElementById('theme-icon-sun');
+            if (moonIcon && sunIcon) {
+                moonIcon.classList.toggle('hidden', isDark);
+                sunIcon.classList.toggle('hidden', !isDark);
+            }
+        }
+
+        function loadState() {
+            try {
+                const savedProducts = localStorage.getItem(STORAGE_KEYS.PRODUCTS);
+                products = savedProducts ? JSON.parse(savedProducts) : JSON.parse(JSON.stringify(DEFAULT_PRODUCTS));
+
+                const savedSettings = localStorage.getItem(STORAGE_KEYS.SETTINGS);
+                if (savedSettings) {
+                    const parsed = JSON.parse(savedSettings);
+                    settings = {
+                        ...DEFAULT_SETTINGS,
+                        ...parsed,
+                        storeSchedule: parsed.storeSchedule || createDefaultWeekSchedule('store'),
+                        deliverySchedule: parsed.deliverySchedule || createDefaultWeekSchedule('delivery')
+                    };
+                }
+
+                const savedCart = localStorage.getItem(STORAGE_KEYS.CART);
+                cart = savedCart ? JSON.parse(savedCart) : {};
+                cleanInvalidCartItems();
+            } catch (e) {
+                console.error('Error cargando datos locales:', e);
+                products = JSON.parse(JSON.stringify(DEFAULT_PRODUCTS));
+            }
+        }
+
+        function saveProducts() {
+            localStorage.setItem(STORAGE_KEYS.PRODUCTS, JSON.stringify(products));
+        }
+
+        function saveSettings() {
+            localStorage.setItem(STORAGE_KEYS.SETTINGS, JSON.stringify(settings));
+        }
+
+        function saveCart() {
+            localStorage.setItem(STORAGE_KEYS.CART, JSON.stringify(cart));
+        }
+
+        function cleanInvalidCartItems() {
+            let changed = false;
+            for (const id in cart) {
+                const prod = products.find(p => p.id === id);
+                if (!prod || isProductOutOfStock(prod)) {
+                    delete cart[id];
+                    changed = true;
+                } else if (cart[id] > prod.stock) {
+                    cart[id] = prod.stock;
+                    changed = true;
+                }
+            }
+            if (changed) saveCart();
+        }
+
+        function isProductOutOfStock(product) {
+            return Boolean(product.outOfStock) || Number(product.stock) <= 0;
+        }
+
+        function formatPrice(amount) {
+            return '$ ' + Number(amount).toLocaleString('es-AR');
+        }
+
+        // Helper para mostrar equivalencia cuando compran múltiples de 1/4 Kg o 1/2 Kg
+        function getWeightEquivalentLabel(unit, qty) {
+            if (qty <= 1) return '';
+            if (unit === 'x 1/4 Kg') {
+                const grams = qty * 250;
+                if (grams === 500) return ' (= 1/2 Kg)';
+                if (grams === 750) return ' (= 3/4 Kg)';
+                if (grams === 1000) return ' (= 1 Kg)';
+                return grams > 1000 ? ` (= ${(grams / 1000).toFixed(2).replace('.00', '')} Kg)` : ` (= ${grams}g)`;
+            }
+            if (unit === 'x 1/2 Kg') {
+                const kg = qty * 0.5;
+                return ` (= ${kg} Kg)`;
+            }
+            return '';
+        }
+
+        // --- 4. LÓGICA DE HORARIOS (CORRIDO, CORTADO, CERRADO Y ESTADO EN VIVO) ---
+        function getTodayDayObj() {
+            const jsDay = new Date().getDay();
+            return DAYS_OF_WEEK.find(d => d.jsDay === jsDay) || DAYS_OF_WEEK[0];
+        }
+
+        function formatDayScheduleText(daySched) {
+            if (!daySched || daySched.mode === 'cerrado') {
+                return 'Cerrado';
+            }
+            if (daySched.mode === 'corrido') {
+                return `${daySched.open1} a ${daySched.close1} hs`;
+            }
+            // cortado
+            return `${daySched.open1} a ${daySched.close1} y ${daySched.open2} a ${daySched.close2} hs`;
+        }
+
+        function isScheduleCurrentlyActive(daySched) {
+            if (!daySched || daySched.mode === 'cerrado') return false;
+            const now = new Date();
+            const currentMins = now.getHours() * 60 + now.getMinutes();
+
+            const toMins = (str) => {
+                if (!str) return 0;
+                const [h, m] = str.split(':').map(Number);
+                return h * 60 + m;
+            };
+
+            const inFirst = currentMins >= toMins(daySched.open1) && currentMins <= toMins(daySched.close1);
+            if (daySched.mode === 'corrido') return inFirst;
+
+            const inSecond = currentMins >= toMins(daySched.open2) && currentMins <= toMins(daySched.close2);
+            return inFirst || inSecond;
+        }
+
+        // --- 5. NOTIFICACIONES TOAST ---
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            
+            const colors = {
+                success: 'bg-bakery-900 dark:bg-bakery-800 text-white border-bakery-700',
+                error: 'bg-red-700 text-white border-red-800',
+                info: 'bg-amber-800 text-white border-amber-900'
+            };
+
+            const icons = {
+                success: 'check-circle',
+                error: 'alert-circle',
+                info: 'info'
+            };
+
+            toast.className = `pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-xl shadow-lg border text-xs sm:text-sm font-medium animate-fade-in ${colors[type] || colors.success}`;
+            toast.innerHTML = `
+                <i data-lucide="${icons[type] || 'check-circle'}" class="w-4 h-4 shrink-0"></i>
+                <span>${message}</span>
+            `;
+            container.appendChild(toast);
+            lucide.createIcons();
+
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateY(-6px)';
+                toast.style.transition = 'all 0.25s ease';
+                setTimeout(() => toast.remove(), 250);
+            }, 2800);
+        }
+
+        // --- 6. NAVEGACIÓN ENTRE TIENDA Y PANEL PANADERO ---
+        function handleAdminButtonClick() {
+            if (isAdminAuthenticated) {
+                switchView('admin');
+            } else {
+                document.getElementById('pin-input').value = '';
+                document.getElementById('pin-hint-text').innerHTML = `💡 PIN actual: <strong class="font-mono text-bakery-800 dark:text-bakery-200">${settings.pin}</strong>`;
+                const modal = document.getElementById('modal-pin');
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+                setTimeout(() => document.getElementById('pin-input').focus(), 100);
+            }
+        }
+
+        function closePinModal() {
+            const modal = document.getElementById('modal-pin');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function verifyPin() {
+            const entered = document.getElementById('pin-input').value.trim();
+            if (entered === settings.pin) {
+                isAdminAuthenticated = true;
+                closePinModal();
+                switchView('admin');
+                showToast('Bienvenido al Panel Panadero');
+            } else {
+                showToast('PIN incorrecto. Probá con ' + settings.pin, 'error');
+                document.getElementById('pin-input').value = '';
+                document.getElementById('pin-input').focus();
+            }
+        }
+
+        function switchView(view) {
+            const storeView = document.getElementById('view-store');
+            const adminView = document.getElementById('view-admin');
+            const btnBackStore = document.getElementById('btn-back-store');
+            const btnOpenAdmin = document.getElementById('btn-open-admin');
+            const btnMobileCart = document.getElementById('btn-mobile-cart');
+
+            if (view === 'admin') {
+                storeView.classList.add('hidden');
+                adminView.classList.remove('hidden');
+                btnBackStore.classList.remove('hidden');
+                btnBackStore.classList.add('flex');
+                btnOpenAdmin.classList.add('hidden');
+                btnMobileCart.classList.add('hidden');
+                loadSettingsForm();
+                renderAdminProducts();
+            } else {
+                adminView.classList.add('hidden');
+                storeView.classList.remove('hidden');
+                btnBackStore.classList.add('hidden');
+                btnBackStore.classList.remove('flex');
+                btnOpenAdmin.classList.remove('hidden');
+                btnMobileCart.classList.remove('hidden');
+                cleanInvalidCartItems();
+                applySettingsToUI();
+                renderCategoryFilters();
+                renderStoreProducts();
+                renderCart();
+            }
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            lucide.createIcons();
+        }
+
+        // --- 7. RENDERIZADO DE TIENDA, HORARIOS Y MAPS ---
+        function getResolvedMapsUrl() {
+            if (settings.mapsUrl && settings.mapsUrl.trim() !== '') {
+                return settings.mapsUrl.trim();
+            }
+            return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(settings.name + ' ' + settings.address)}`;
+        }
+
+        function handleMapsClick(event) {
+            const url = getResolvedMapsUrl();
+            event.currentTarget.href = url;
+        }
+
+        function applySettingsToUI() {
+            document.title = `${settings.name} - Pedidos Online`;
+            document.getElementById('header-bakery-name').textContent = settings.name;
+            document.getElementById('footer-bakery-name').textContent = settings.name;
+            document.getElementById('card-address-short').textContent = settings.address;
+            document.getElementById('header-bakery-address').innerHTML = `
+                <i data-lucide="map-pin" class="w-3 h-3 shrink-0"></i>
+                <span class="truncate">${settings.address}</span>
+            `;
+
+            // Enlaces Maps
+            const mapsUrl = getResolvedMapsUrl();
+            document.getElementById('btn-google-maps').href = mapsUrl;
+            document.getElementById('footer-maps-link').href = mapsUrl;
+            document.getElementById('modal-hours-maps-btn').href = mapsUrl;
+
+            // Horarios de hoy
+            const todayObj = getTodayDayObj();
+            const todayStoreSched = settings.storeSchedule[todayObj.key];
+            const todayDeliverySched = settings.deliverySchedule[todayObj.key];
+
+            document.getElementById('today-day-name').textContent = todayObj.label;
+            document.getElementById('today-store-hours-text').textContent = formatDayScheduleText(todayStoreSched);
+            document.getElementById('today-delivery-hours-text').textContent = formatDayScheduleText(todayDeliverySched);
+
+            // Estado Abierto / Cerrado del Local
+            let isStoreOpenNow = false;
+            if (settings.openMode === 'true') isStoreOpenNow = true;
+            else if (settings.openMode === 'false') isStoreOpenNow = false;
+            else isStoreOpenNow = isScheduleCurrentlyActive(todayStoreSched);
+
+            const badge = document.getElementById('header-status-badge');
+            if (isStoreOpenNow) {
+                badge.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-100 text-emerald-800 dark:bg-emerald-950/90 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800';
+                badge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span> Abierto';
+            } else {
+                badge.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-100 text-amber-800 dark:bg-amber-950/90 dark:text-amber-300 border border-amber-200 dark:border-amber-800';
+                badge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span> Cerrado ahora';
+            }
+
+            // Pill estado Delivery hoy
+            const isDeliveryNow = isScheduleCurrentlyActive(todayDeliverySched);
+            const delivPill = document.getElementById('delivery-live-pill');
+            if (todayDeliverySched && todayDeliverySched.mode === 'cerrado') {
+                delivPill.className = 'px-1.5 py-0.2 rounded text-[10px] font-bold bg-red-100 text-red-800 dark:bg-red-950 dark:text-red-300';
+                delivPill.textContent = 'Sin envío hoy';
+            } else if (isDeliveryNow) {
+                delivPill.className = 'px-1.5 py-0.2 rounded text-[10px] font-bold bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300';
+                delivPill.textContent = 'Activo ahora';
+            } else {
+                delivPill.className = 'px-1.5 py-0.2 rounded text-[10px] font-bold bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300';
+                delivPill.textContent = 'Programable';
+            }
+
+            // Hint en checkout si elige delivery
+            const hintText = document.getElementById('checkout-delivery-hint-text');
+            if (hintText) {
+                hintText.textContent = `Horario delivery hoy (${todayObj.label}): ${formatDayScheduleText(todayDeliverySched)}`;
+            }
+        }
+
+        function openHoursModal() {
+            const tbody = document.getElementById('public-weekly-hours-tbody');
+            const todayKey = getTodayDayObj().key;
+
+            tbody.innerHTML = DAYS_OF_WEEK.map(day => {
+                const isToday = day.key === todayKey;
+                const storeTxt = formatDayScheduleText(settings.storeSchedule[day.key]);
+                const delivTxt = formatDayScheduleText(settings.deliverySchedule[day.key]);
+
+                return `
+                    <tr class="${isToday ? 'bg-bakery-100/70 dark:bg-bakery-900/30 font-semibold' : ''}">
+                        <td class="py-3 px-3.5 whitespace-nowrap text-bakery-950 dark:text-bakery-100">
+                            ${day.label}
+                            ${isToday ? '<span class="ml-1.5 px-1.5 py-0.5 rounded text-[10px] bg-bakery-700 text-white">Hoy</span>' : ''}
+                        </td>
+                        <td class="py-3 px-3.5 ${storeTxt === 'Cerrado' ? 'text-red-600 dark:text-red-400 font-medium' : 'text-bakery-800 dark:text-bakery-200'}">
+                            ${storeTxt}
+                        </td>
+                        <td class="py-3 px-3.5 ${delivTxt === 'Cerrado' ? 'text-red-600 dark:text-red-400 font-medium' : 'text-bakery-800 dark:text-bakery-200'}">
+                            ${delivTxt}
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+
+            const modal = document.getElementById('modal-hours');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            lucide.createIcons();
+        }
+
+        function closeHoursModal() {
+            const modal = document.getElementById('modal-hours');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function renderCategoryFilters() {
+            const categories = ['Todos', 'Panificados', 'Facturas y Dulces', 'Tortas y Tartas', 'Sandwiches y Salados'];
+            const container = document.getElementById('category-filters');
+            container.innerHTML = categories.map(cat => {
+                const isActive = selectedCategory === cat;
+                return `
+                    <button onclick="selectCategory('${cat}')" class="px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition ${
+                        isActive 
+                        ? 'bg-bakery-700 text-white shadow-2xs' 
+                        : 'bg-bakery-100/80 dark:bg-night-800 text-bakery-800 dark:text-bakery-200 hover:bg-bakery-200 dark:hover:bg-night-700'
+                    }">
+                        ${cat}
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function selectCategory(cat) {
+            selectedCategory = cat;
+            renderCategoryFilters();
+            renderStoreProducts();
+        }
+
+        function resetStoreFilters() {
+            selectedCategory = 'Todos';
+            document.getElementById('store-search').value = '';
+            renderCategoryFilters();
+            renderStoreProducts();
+        }
+
+        function renderStoreProducts() {
+            const query = document.getElementById('store-search').value.toLowerCase().trim();
+            const grid = document.getElementById('store-products-grid');
+            const emptyState = document.getElementById('store-empty-state');
+
+            const filtered = products.filter(p => {
+                const matchesCat = selectedCategory === 'Todos' || p.category === selectedCategory;
+                const matchesSearch = p.name.toLowerCase().includes(query) || (p.description && p.description.toLowerCase().includes(query));
+                return matchesCat && matchesSearch;
+            });
+
+            if (filtered.length === 0) {
+                grid.innerHTML = '';
+                emptyState.classList.remove('hidden');
+                lucide.createIcons();
+                return;
+            }
+
+            emptyState.classList.add('hidden');
+
+            grid.innerHTML = filtered.map(product => {
+                const outOfStock = isProductOutOfStock(product);
+                const qtyInCart = cart[product.id] || 0;
+                const lowStock = !outOfStock && product.stock <= 5;
+                const weightEq = getWeightEquivalentLabel(product.unit, qtyInCart);
+
+                const imgUrl = product.image || 'https://placehold.co/600x400/f1dfca/673b28?text=Panaderia+Artesanal';
+
+                return `
+                    <article class="group bg-white dark:bg-night-900 rounded-2xl border ${outOfStock ? 'border-bakery-200/80 dark:border-night-800 bg-bakery-50/40 dark:bg-night-900/60' : 'border-bakery-200 dark:border-night-700 hover:border-bakery-400 dark:hover:border-bakery-600 hover:shadow-md'} overflow-hidden flex flex-col transition duration-200">
+                        
+                        <!-- Imagen + Etiquetas de Estado -->
+                        <div class="relative h-44 sm:h-48 overflow-hidden bg-bakery-100 dark:bg-night-800">
+                            <img src="${imgUrl}" 
+                                 alt="${product.name}" 
+                                 onerror="this.src='https://placehold.co/600x400/f1dfca/673b28?text=Elaboracion+Artesanal'"
+                                 class="w-full h-full object-cover transition duration-300 ${outOfStock ? 'grayscale-[60%] opacity-70' : 'group-hover:scale-105'}">
+                            
+                            <!-- Categoría pill -->
+                            <span class="absolute top-3 left-3 px-2.5 py-1 rounded-lg bg-bakery-950/75 backdrop-blur-xs text-white text-[11px] font-medium">
+                                ${product.category}
+                            </span>
+
+                            <!-- Etiqueta SIN STOCK destacada -->
+                            ${outOfStock ? `
+                                <div class="absolute inset-0 bg-bakery-950/40 flex items-center justify-center p-3">
+                                    <span class="px-3.5 py-1.5 rounded-xl bg-red-600 text-white font-bold text-xs tracking-wide uppercase shadow-lg border border-red-400 flex items-center gap-1.5">
+                                        <i data-lucide="ban" class="w-3.5 h-3.5"></i>
+                                        Sin Stock por hoy
+                                    </span>
+                                </div>
+                            ` : ''}
+
+                            <!-- Etiqueta Últimas unidades -->
+                            ${lowStock ? `
+                                <span class="absolute bottom-2.5 right-2.5 px-2.5 py-1 rounded-lg bg-amber-500 text-white text-[11px] font-bold shadow-xs">
+                                    ¡Últimas ${product.stock}!
+                                </span>
+                            ` : ''}
+                        </div>
+
+                        <!-- Info Producto -->
+                        <div class="p-4 flex-1 flex flex-col">
+                            <div class="flex items-start justify-between gap-2">
+                                <h3 class="font-serif text-lg font-bold ${outOfStock ? 'text-bakery-700 dark:text-bakery-400' : 'text-bakery-950 dark:text-bakery-50'} leading-snug">
+                                    ${product.name}
+                                </h3>
+                            </div>
+                            
+                            <p class="text-xs text-bakery-600 dark:text-bakery-400 mt-1.5 line-clamp-2 flex-1">
+                                ${product.description || 'Elaboración artesanal fresca de nuestra panadería.'}
+                            </p>
+
+                            ${weightEq ? `
+                                <p class="text-[11px] font-semibold text-bakery-700 dark:text-bakery-300 mt-2">
+                                    Seleccionado: ${qtyInCart} ${product.unit} <span class="text-emerald-700 dark:text-emerald-400">${weightEq}</span>
+                                </p>
+                            ` : ''}
+
+                            <!-- Precio y Controles -->
+                            <div class="mt-4 pt-3 border-t border-bakery-100 dark:border-night-800 flex items-center justify-between gap-2">
+                                <div>
+                                    <span class="inline-block px-2 py-0.5 rounded-md bg-bakery-100 dark:bg-night-800 text-[11px] font-semibold text-bakery-700 dark:text-bakery-300 mb-0.5">${product.unit}</span>
+                                    <span class="block text-lg font-bold ${outOfStock ? 'text-bakery-500 dark:text-bakery-500' : 'text-bakery-950 dark:text-bakery-50'}">
+                                        ${formatPrice(product.price)}
+                                    </span>
+                                </div>
+
+                                ${outOfStock ? `
+                                    <button disabled class="px-3.5 py-2 rounded-xl bg-bakery-100 dark:bg-night-800 text-bakery-500 dark:text-bakery-500 border border-bakery-200 dark:border-night-700 text-xs font-semibold cursor-not-allowed">
+                                        Agotado hoy
+                                    </button>
+                                ` : qtyInCart === 0 ? `
+                                    <button onclick="addToCart('${product.id}')" class="px-4 py-2.5 rounded-xl bg-bakery-700 hover:bg-bakery-800 active:scale-95 text-white text-xs sm:text-sm font-semibold shadow-2xs flex items-center gap-1.5 transition">
+                                        <i data-lucide="plus" class="w-4 h-4"></i>
+                                        <span>Agregar</span>
+                                    </button>
+                                ` : `
+                                    <div class="flex items-center gap-1.5 bg-bakery-100 dark:bg-night-800 p-1 rounded-xl border border-bakery-300 dark:border-night-700">
+                                        <button onclick="updateCartQty('${product.id}', -1)" class="w-8 h-8 rounded-lg bg-white dark:bg-night-900 text-bakery-900 dark:text-bakery-100 hover:bg-bakery-200 dark:hover:bg-night-700 flex items-center justify-center font-bold shadow-2xs transition">
+                                            <i data-lucide="minus" class="w-3.5 h-3.5"></i>
+                                        </button>
+                                        <span class="w-7 text-center text-sm font-bold text-bakery-950 dark:text-bakery-50">${qtyInCart}</span>
+                                        <button onclick="updateCartQty('${product.id}', 1)" ${qtyInCart >= product.stock ? 'disabled' : ''} class="w-8 h-8 rounded-lg ${qtyInCart >= product.stock ? 'bg-bakery-200 dark:bg-night-700 text-bakery-400 cursor-not-allowed' : 'bg-bakery-700 text-white hover:bg-bakery-800'} flex items-center justify-center font-bold shadow-2xs transition">
+                                            <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+                                        </button>
+                                    </div>
+                                `}
+                            </div>
+                        </div>
+                    </article>
+                `;
+            }).join('');
+
+            lucide.createIcons();
+        }
+
+        // --- 8. LÓGICA DEL CARRITO Y PEDIDO ---
+        function addToCart(productId) {
+            const product = products.find(p => p.id === productId);
+            if (!product || isProductOutOfStock(product)) return;
+
+            const current = cart[productId] || 0;
+            if (current >= product.stock) {
+                showToast(`Solo quedan ${product.stock} disponibles`, 'info');
+                return;
+            }
+
+            cart[productId] = current + 1;
+            saveCart();
+            renderStoreProducts();
+            renderCart();
+            showToast(`Agregado: ${product.name} (${product.unit})`);
+        }
+
+        function updateCartQty(productId, delta) {
+            const product = products.find(p => p.id === productId);
+            if (!product) return;
+
+            const current = cart[productId] || 0;
+            const next = current + delta;
+
+            if (next <= 0) {
+                delete cart[productId];
+            } else if (next > product.stock) {
+                showToast(`Stock máximo alcanzado (${product.stock})`, 'info');
+                return;
+            } else {
+                cart[productId] = next;
+            }
+
+            saveCart();
+            renderStoreProducts();
+            renderCart();
+        }
+
+        function removeFromCart(productId) {
+            delete cart[productId];
+            saveCart();
+            renderStoreProducts();
+            renderCart();
+        }
+
+        function setDeliveryMethod(method) {
+            deliveryMethod = method;
+            const btnPickup = document.getElementById('btn-delivery-pickup');
+            const btnHome = document.getElementById('btn-delivery-home');
+            const addressField = document.getElementById('delivery-address-field');
+            const deliveryHint = document.getElementById('checkout-delivery-hint');
+
+            if (method === 'pickup') {
+                btnPickup.className = 'flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl text-xs font-semibold border-2 border-bakery-600 bg-bakery-100 dark:bg-bakery-900/50 text-bakery-900 dark:text-bakery-100 transition';
+                btnHome.className = 'flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl text-xs font-semibold border border-bakery-200 dark:border-night-700 bg-white dark:bg-night-800 text-bakery-700 dark:text-bakery-300 hover:bg-bakery-50 dark:hover:bg-night-700 transition';
+                addressField.classList.add('hidden');
+                deliveryHint.classList.add('hidden');
+            } else {
+                btnHome.className = 'flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl text-xs font-semibold border-2 border-bakery-600 bg-bakery-100 dark:bg-bakery-900/50 text-bakery-900 dark:text-bakery-100 transition';
+                btnPickup.className = 'flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl text-xs font-semibold border border-bakery-200 dark:border-night-700 bg-white dark:bg-night-800 text-bakery-700 dark:text-bakery-300 hover:bg-bakery-50 dark:hover:bg-night-700 transition';
+                addressField.classList.remove('hidden');
+                deliveryHint.classList.remove('hidden');
+            }
+        }
+
+        function renderCart() {
+            const itemsList = document.getElementById('cart-items-list');
+            const emptyMsg = document.getElementById('cart-empty-msg');
+            const checkoutSection = document.getElementById('checkout-form-section');
+            const cartFooter = document.getElementById('cart-footer');
+            const subtitle = document.getElementById('cart-subtitle');
+            const totalPriceEl = document.getElementById('cart-total-price');
+
+            const headerCount = document.getElementById('header-cart-count');
+            const floatingBar = document.getElementById('mobile-floating-bar');
+            const floatingCount = document.getElementById('floating-bar-count');
+            const floatingTotal = document.getElementById('floating-bar-total');
+
+            const entries = Object.entries(cart);
+            let totalItems = 0;
+            let totalAmount = 0;
+
+            if (entries.length === 0) {
+                itemsList.innerHTML = '';
+                emptyMsg.classList.remove('hidden');
+                checkoutSection.classList.add('hidden');
+                cartFooter.classList.add('hidden');
+                subtitle.textContent = '0 productos seleccionados';
+                headerCount.textContent = '0';
+                floatingBar.classList.add('hidden');
+                return;
+            }
+
+            emptyMsg.classList.add('hidden');
+            checkoutSection.classList.remove('hidden');
+            cartFooter.classList.remove('hidden');
+
+            itemsList.innerHTML = entries.map(([id, qty]) => {
+                const product = products.find(p => p.id === id);
+                if (!product) return '';
+                const subtotal = product.price * qty;
+                const weightEq = getWeightEquivalentLabel(product.unit, qty);
+                totalItems += qty;
+                totalAmount += subtotal;
+
+                return `
+                    <div class="flex items-center justify-between gap-2.5 p-2.5 rounded-xl bg-bakery-50 dark:bg-night-850 border border-bakery-200/80 dark:border-night-700">
+                        <div class="min-w-0 flex-1">
+                            <p class="text-xs sm:text-sm font-bold text-bakery-950 dark:text-bakery-50 truncate">${product.name}</p>
+                            <p class="text-[11px] text-bakery-600 dark:text-bakery-400">
+                                ${formatPrice(product.price)} ${product.unit}
+                                <span class="font-semibold text-emerald-700 dark:text-emerald-400">${weightEq}</span>
+                            </p>
+                        </div>
+                        <div class="flex items-center gap-1.5">
+                            <button onclick="updateCartQty('${id}', -1)" class="w-6 h-6 rounded-md bg-white dark:bg-night-800 border border-bakery-200 dark:border-night-700 text-bakery-800 dark:text-bakery-100 flex items-center justify-center text-xs font-bold hover:bg-bakery-100 dark:hover:bg-night-700">-</button>
+                            <span class="w-5 text-center text-xs font-bold text-bakery-950 dark:text-bakery-50">${qty}</span>
+                            <button onclick="updateCartQty('${id}', 1)" ${qty >= product.stock ? 'disabled' : ''} class="w-6 h-6 rounded-md bg-bakery-700 text-white flex items-center justify-center text-xs font-bold disabled:opacity-40">+</button>
+                        </div>
+                        <div class="text-right min-w-[68px]">
+                            <p class="text-xs sm:text-sm font-bold text-bakery-950 dark:text-bakery-50">${formatPrice(subtotal)}</p>
+                            <button onclick="removeFromCart('${id}')" class="text-[10px] text-red-600 dark:text-red-400 hover:underline">Quitar</button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            subtitle.textContent = `${totalItems} ${totalItems === 1 ? 'ítem' : 'ítems'} en tu pedido`;
+            totalPriceEl.textContent = formatPrice(totalAmount);
+
+            headerCount.textContent = totalItems;
+            floatingCount.textContent = totalItems;
+            floatingTotal.textContent = formatPrice(totalAmount);
+            floatingBar.classList.remove('hidden');
+
+            lucide.createIcons();
+        }
+
+        function toggleMobileCart() {
+            const drawer = document.getElementById('cart-drawer');
+            drawer.classList.toggle('hidden');
+        }
+
+        function submitOrderWhatsApp() {
+            const entries = Object.entries(cart);
+            if (entries.length === 0) return;
+
+            const customerName = document.getElementById('order-customer-name').value.trim();
+            const address = document.getElementById('order-address').value.trim();
+            const time = document.getElementById('order-time').value.trim();
+            const payment = document.getElementById('order-payment').value;
+            const notes = document.getElementById('order-notes').value.trim();
+
+            if (!customerName) {
+                showToast('Por favor ingresá tu nombre para el pedido', 'error');
+                document.getElementById('order-customer-name').focus();
+                return;
+            }
+
+            if (deliveryMethod === 'delivery' && !address) {
+                showToast('Ingresá la dirección para el envío', 'error');
+                document.getElementById('order-address').focus();
+                return;
+            }
+
+            // Construir mensaje y descontar stock automáticamente
+            let total = 0;
+            let itemsText = '';
+
+            entries.forEach(([id, qty]) => {
+                const prod = products.find(p => p.id === id);
+                if (prod) {
+                    const sub = prod.price * qty;
+                    const weightEq = getWeightEquivalentLabel(prod.unit, qty);
+                    total += sub;
+                    itemsText += `▪ *${qty}x* ${prod.name} (${prod.unit}${weightEq}) — ${formatPrice(sub)}\n`;
+
+                    // Descontar stock automáticamente
+                    prod.stock = Math.max(0, prod.stock - qty);
+                    if (prod.stock === 0) {
+                        prod.outOfStock = true;
+                    }
+                }
+            });
+
+            saveProducts();
+
+            const deliveryText = deliveryMethod === 'pickup' 
+                ? '🏪 *Retiro en el local*' 
+                : `🛵 *Envío a domicilio:* ${address}`;
+
+            let message = `🥐 *NUEVO PEDIDO - ${settings.name.toUpperCase()}*\n`;
+            message += `----------------------------------\n`;
+            message += `👤 *Cliente:* ${customerName}\n`;
+            message += `${deliveryText}\n`;
+            if (time) message += `🕒 *Horario:* ${time}\n`;
+            message += `💳 *Pago:* ${payment}\n`;
+            message += `----------------------------------\n`;
+            message += `*DETALLE DEL PEDIDO:*\n${itemsText}`;
+            message += `----------------------------------\n`;
+            message += `💰 *TOTAL ESTIMADO: ${formatPrice(total)}*\n`;
+            if (notes) {
+                message += `📝 *Notas:* ${notes}\n`;
+            }
+
+            lastOrderMessage = message;
+
+            cart = {};
+            saveCart();
+            document.getElementById('cart-drawer').classList.add('hidden');
+            renderStoreProducts();
+            renderCart();
+
+            const cleanPhone = settings.whatsapp.replace(/\D/g, '');
+            const waUrl = `https://wa.me/${cleanPhone}?text=${encodeURIComponent(message)}`;
+
+            document.getElementById('order-receipt-preview').textContent = message;
+            document.getElementById('btn-reopen-whatsapp').href = waUrl;
+            const successModal = document.getElementById('modal-order-success');
+            successModal.classList.remove('hidden');
+            successModal.classList.add('flex');
+            lucide.createIcons();
+
+            window.open(waUrl, '_blank');
+        }
+
+        function closeSuccessModal() {
+            const successModal = document.getElementById('modal-order-success');
+            successModal.classList.add('hidden');
+            successModal.classList.remove('flex');
+        }
+
+        function copyOrderText() {
+            const tempInput = document.createElement('textarea');
+            tempInput.value = lastOrderMessage;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            document.execCommand('copy');
+            document.body.removeChild(tempInput);
+            showToast('Detalle del pedido copiado al portapapeles');
+        }
+
+        // --- 9. PANEL PANADERO (ADMINISTRACIÓN DE STOCK Y PRODUCTOS) ---
+        function renderAdminProducts() {
+            const query = document.getElementById('admin-search').value.toLowerCase().trim();
+            const tbody = document.getElementById('admin-products-tbody');
+
+            const total = products.length;
+            const outCount = products.filter(p => isProductOutOfStock(p)).length;
+            const availCount = total - outCount;
+            const lowCount = products.filter(p => !isProductOutOfStock(p) && p.stock <= 5).length;
+
+            document.getElementById('stat-total-products').textContent = total;
+            document.getElementById('stat-available-products').textContent = availCount;
+            document.getElementById('stat-out-products').textContent = outCount;
+            document.getElementById('stat-low-products').textContent = lowCount;
+
+            const filtered = products.filter(p => 
+                p.name.toLowerCase().includes(query) || p.category.toLowerCase().includes(query)
+            );
+
+            if (filtered.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="5" class="py-10 text-center text-bakery-500 dark:text-bakery-400">
+                            No hay productos que coincidan con tu búsqueda.
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+
+            tbody.innerHTML = filtered.map(product => {
+                const outOfStock = isProductOutOfStock(product);
+                const imgUrl = product.image || 'https://placehold.co/100x100/f1dfca/673b28?text=Pan';
+
+                return `
+                    <tr class="transition ${outOfStock ? 'bg-red-50/40 dark:bg-red-950/20' : 'hover:bg-bakery-50/70 dark:hover:bg-night-850'}">
+                        <td class="py-3.5 px-4">
+                            <div class="flex items-center gap-3">
+                                <img src="${imgUrl}" onerror="this.src='https://placehold.co/100x100/f1dfca/673b28?text=Pan'" class="w-11 h-11 rounded-xl object-cover border border-bakery-200 dark:border-night-700 shrink-0 ${outOfStock ? 'grayscale opacity-70' : ''}">
+                                <div>
+                                    <p class="font-bold text-bakery-950 dark:text-bakery-50 leading-tight">${product.name}</p>
+                                    <span class="text-xs text-bakery-500 dark:text-bakery-400">${product.category} • <strong>${product.unit}</strong></span>
+                                </div>
+                            </div>
+                        </td>
+
+                        <td class="py-3.5 px-4 font-semibold text-bakery-900 dark:text-bakery-100 whitespace-nowrap">
+                            ${formatPrice(product.price)}
+                        </td>
+
+                        <td class="py-3.5 px-4">
+                            <div class="flex items-center justify-center gap-1.5">
+                                <button onclick="adjustAdminStock('${product.id}', -1)" class="w-8 h-8 rounded-lg bg-bakery-100 dark:bg-night-800 hover:bg-bakery-200 dark:hover:bg-night-700 text-bakery-900 dark:text-bakery-100 font-bold flex items-center justify-center transition">
+                                    -
+                                </button>
+                                <input type="number" min="0" value="${product.stock}" onchange="setAdminStockDirect('${product.id}', this.value)" class="w-14 text-center py-1.5 rounded-lg border border-bakery-300 dark:border-night-700 font-bold text-sm bg-white dark:bg-night-800 dark:text-bakery-50 focus:outline-none focus:ring-2 focus:ring-bakery-500">
+                                <button onclick="adjustAdminStock('${product.id}', 1)" class="w-8 h-8 rounded-lg bg-bakery-100 dark:bg-night-800 hover:bg-bakery-200 dark:hover:bg-night-700 text-bakery-900 dark:text-bakery-100 font-bold flex items-center justify-center transition">
+                                    +
+                                </button>
+                            </div>
+                        </td>
+
+                        <td class="py-3.5 px-4 text-center">
+                            <button onclick="toggleOutOfStock('${product.id}')" class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs font-bold border transition ${
+                                outOfStock 
+                                ? 'bg-red-100 dark:bg-red-950/70 text-red-800 dark:text-red-300 border-red-300 dark:border-red-800 hover:bg-red-200' 
+                                : 'bg-emerald-100 dark:bg-emerald-950/70 text-emerald-800 dark:text-emerald-300 border-emerald-300 dark:border-emerald-800 hover:bg-emerald-200'
+                            }">
+                                <span class="w-2 h-2 rounded-full ${outOfStock ? 'bg-red-600' : 'bg-emerald-600'}"></span>
+                                ${outOfStock ? 'SIN STOCK (Visible)' : 'EN STOCK'}
+                            </button>
+                        </td>
+
+                        <td class="py-3.5 px-4 text-right whitespace-nowrap">
+                            <div class="inline-flex items-center gap-1.5">
+                                <button onclick="openProductModal('${product.id}')" title="Editar producto" class="p-2 rounded-lg text-bakery-700 dark:text-bakery-300 hover:bg-bakery-100 dark:hover:bg-night-800 transition">
+                                    <i data-lucide="pencil" class="w-4 h-4"></i>
+                                </button>
+                                <button onclick="deleteProduct('${product.id}')" title="Eliminar del catálogo" class="p-2 rounded-lg text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/40 transition">
+                                    <i data-lucide="trash-2" class="w-4 h-4"></i>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+
+            lucide.createIcons();
+        }
+
+        function adjustAdminStock(id, delta) {
+            const product = products.find(p => p.id === id);
+            if (!product) return;
+
+            const newStock = Math.max(0, Number(product.stock) + delta);
+            product.stock = newStock;
+            if (newStock > 0 && delta > 0) {
+                product.outOfStock = false;
+            } else if (newStock === 0) {
+                product.outOfStock = true;
+            }
+
+            saveProducts();
+            renderAdminProducts();
+        }
+
+        function setAdminStockDirect(id, value) {
+            const product = products.find(p => p.id === id);
+            if (!product) return;
+
+            const parsed = Math.max(0, parseInt(value, 10) || 0);
+            product.stock = parsed;
+            product.outOfStock = parsed === 0;
+
+            saveProducts();
+            renderAdminProducts();
+            showToast(`Stock de ${product.name} actualizado a ${parsed}`);
+        }
+
+        function toggleOutOfStock(id) {
+            const product = products.find(p => p.id === id);
+            if (!product) return;
+
+            const currentlyOut = isProductOutOfStock(product);
+            if (currentlyOut) {
+                product.outOfStock = false;
+                if (product.stock <= 0) product.stock = 6;
+                showToast(`"${product.name}" disponible nuevamente`);
+            } else {
+                product.outOfStock = true;
+                showToast(`"${product.name}" marcado SIN STOCK (sigue visible en tienda)`, 'info');
+            }
+
+            saveProducts();
+            renderAdminProducts();
+        }
+
+        // --- 10. MODAL CREAR / EDITAR PRODUCTO ---
+        function renderPresetImagesPicker() {
+            const container = document.getElementById('preset-images-picker');
+            container.innerHTML = PRESET_IMAGES.map(img => `
+                <button type="button" onclick="selectPresetImage('${img.url}')" class="shrink-0 flex items-center gap-1.5 px-2.5 py-1 rounded-lg border border-bakery-200 dark:border-night-700 bg-bakery-50 dark:bg-night-800 hover:bg-bakery-100 dark:hover:bg-night-700 text-[11px] font-medium text-bakery-800 dark:text-bakery-200 transition">
+                    <img src="${img.url}" class="w-5 h-5 rounded object-cover">
+                    <span>${img.label}</span>
+                </button>
+            `).join('');
+        }
+
+        function selectPresetImage(url) {
+            document.getElementById('prod-image').value = url;
+        }
+
+        function openProductModal(productId = null) {
+            const modal = document.getElementById('modal-product');
+            const title = document.getElementById('modal-product-title');
+            const form = document.getElementById('product-form');
+            form.reset();
+
+            if (productId) {
+                const prod = products.find(p => p.id === productId);
+                if (!prod) return;
+                title.textContent = 'Editar Producto';
+                document.getElementById('prod-id').value = prod.id;
+                document.getElementById('prod-name').value = prod.name;
+                document.getElementById('prod-category').value = prod.category;
+                document.getElementById('prod-price').value = prod.price;
+                document.getElementById('prod-unit').value = prod.unit;
+                document.getElementById('prod-stock').value = prod.stock;
+                document.getElementById('prod-desc').value = prod.description || '';
+                document.getElementById('prod-image').value = prod.image || '';
+                document.getElementById('prod-force-out').checked = isProductOutOfStock(prod);
+            } else {
+                title.textContent = 'Agregar Nuevo Producto';
+                document.getElementById('prod-id').value = '';
+                document.getElementById('prod-stock').value = 12;
+                document.getElementById('prod-image').value = PRESET_IMAGES[0].url;
+                document.getElementById('prod-force-out').checked = false;
+            }
+
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeProductModal() {
+            const modal = document.getElementById('modal-product');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function saveProductForm(event) {
+            event.preventDefault();
+
+            const id = document.getElementById('prod-id').value;
+            const name = document.getElementById('prod-name').value.trim();
+            const category = document.getElementById('prod-category').value;
+            const price = Number(document.getElementById('prod-price').value);
+            const unit = document.getElementById('prod-unit').value;
+            const stock = Math.max(0, parseInt(document.getElementById('prod-stock').value, 10) || 0);
+            const description = document.getElementById('prod-desc').value.trim();
+            const image = document.getElementById('prod-image').value.trim();
+            const forceOut = document.getElementById('prod-force-out').checked;
+
+            const productData = {
+                id: id || 'prod_' + Date.now(),
+                name,
+                category,
+                price,
+                unit,
+                stock: forceOut ? 0 : stock,
+                outOfStock: forceOut || stock === 0,
+                description,
+                image
+            };
+
+            if (id) {
+                const idx = products.findIndex(p => p.id === id);
+                if (idx !== -1) products[idx] = productData;
+                showToast('Producto actualizado correctamente');
+            } else {
+                products.unshift(productData);
+                showToast('Nuevo producto agregado al catálogo');
+            }
+
+            saveProducts();
+            closeProductModal();
+            renderAdminProducts();
+        }
+
+        function deleteProduct(id) {
+            const prod = products.find(p => p.id === id);
+            if (!prod) return;
+
+            products = products.filter(p => p.id !== id);
+            saveProducts();
+            renderAdminProducts();
+            showToast(`"${prod.name}" eliminado del catálogo`, 'info');
+        }
+
+        // --- 11. CONFIGURACIÓN DEL NEGOCIO, MAPS Y EDITOR DE HORARIOS ---
+        function toggleSettingsPanel() {
+            const panel = document.getElementById('admin-settings-panel');
+            panel.classList.toggle('hidden');
+            if (!panel.classList.contains('hidden')) {
+                loadSettingsForm();
+            }
+        }
+
+        function loadSettingsForm() {
+            document.getElementById('cfg-name').value = settings.name;
+            document.getElementById('cfg-whatsapp').value = settings.whatsapp;
+            document.getElementById('cfg-address').value = settings.address;
+            document.getElementById('cfg-maps-url').value = settings.mapsUrl || '';
+            document.getElementById('cfg-open').value = settings.openMode || 'auto';
+            document.getElementById('cfg-pin').value = settings.pin;
+
+            draftSchedules = {
+                store: JSON.parse(JSON.stringify(settings.storeSchedule)),
+                delivery: JSON.parse(JSON.stringify(settings.deliverySchedule))
+            };
+            renderScheduleEditor();
+        }
+
+        function switchScheduleTab(tab) {
+            activeScheduleTab = tab;
+            const btnStore = document.getElementById('tab-sched-store');
+            const btnDeliv = document.getElementById('tab-sched-delivery');
+
+            if (tab === 'store') {
+                btnStore.className = 'px-3.5 py-1.5 rounded-lg text-xs font-bold bg-bakery-700 text-white shadow-2xs transition';
+                btnDeliv.className = 'px-3.5 py-1.5 rounded-lg text-xs font-bold text-bakery-800 dark:text-bakery-300 hover:text-bakery-950 transition';
+            } else {
+                btnDeliv.className = 'px-3.5 py-1.5 rounded-lg text-xs font-bold bg-bakery-700 text-white shadow-2xs transition';
+                btnStore.className = 'px-3.5 py-1.5 rounded-lg text-xs font-bold text-bakery-800 dark:text-bakery-300 hover:text-bakery-950 transition';
+            }
+            renderScheduleEditor();
+        }
+
+        function renderScheduleEditor() {
+            const container = document.getElementById('schedule-editor-rows');
+            const currentSched = draftSchedules[activeScheduleTab];
+
+            container.innerHTML = DAYS_OF_WEEK.map(day => {
+                const d = currentSched[day.key];
+                const isCorrido = d.mode === 'corrido';
+                const isCortado = d.mode === 'cortado';
+                const isCerrado = d.mode === 'cerrado';
+
+                return `
+                    <div class="p-3 rounded-xl bg-bakery-50 dark:bg-night-850 border border-bakery-200 dark:border-night-700 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+                        <div class="flex items-center justify-between lg:w-56 shrink-0">
+                            <span class="font-bold text-xs sm:text-sm text-bakery-950 dark:text-bakery-100 w-24">${day.label}</span>
+                            <select onchange="updateDraftDayMode('${day.key}', this.value)" class="px-2.5 py-1.5 rounded-lg bg-white dark:bg-night-800 border border-bakery-300 dark:border-night-700 text-xs font-semibold text-bakery-900 dark:text-bakery-100">
+                                <option value="corrido" ${isCorrido ? 'selected' : ''}>Horario Corrido</option>
+                                <option value="cortado" ${isCortado ? 'selected' : ''}>Horario Cortado</option>
+                                <option value="cerrado" ${isCerrado ? 'selected' : ''}>Cerrado / Sin servicio</option>
+                            </select>
+                        </div>
+
+                        <div class="flex-1 flex flex-wrap items-center gap-2 text-xs">
+                            ${isCerrado ? `
+                                <span class="text-red-600 dark:text-red-400 font-medium italic">No hay atención / servicio este día</span>
+                            ` : `
+                                <div class="flex items-center gap-1.5 bg-white dark:bg-night-800 px-2.5 py-1 rounded-lg border border-bakery-200 dark:border-night-700">
+                                    <span class="text-[11px] font-medium text-bakery-500 dark:text-bakery-400">${isCortado ? 'Mañana:' : 'De'}</span>
+                                    <input type="time" value="${d.open1}" onchange="updateDraftDayTime('${day.key}', 'open1', this.value)" class="bg-transparent font-mono font-semibold text-bakery-950 dark:text-bakery-50 focus:outline-none">
+                                    <span>a</span>
+                                    <input type="time" value="${d.close1}" onchange="updateDraftDayTime('${day.key}', 'close1', this.value)" class="bg-transparent font-mono font-semibold text-bakery-950 dark:text-bakery-50 focus:outline-none">
+                                </div>
+
+                                ${isCortado ? `
+                                    <div class="flex items-center gap-1.5 bg-white dark:bg-night-800 px-2.5 py-1 rounded-lg border border-bakery-200 dark:border-night-700">
+                                        <span class="text-[11px] font-medium text-bakery-500 dark:text-bakery-400">Tarde:</span>
+                                        <input type="time" value="${d.open2}" onchange="updateDraftDayTime('${day.key}', 'open2', this.value)" class="bg-transparent font-mono font-semibold text-bakery-950 dark:text-bakery-50 focus:outline-none">
+                                        <span>a</span>
+                                        <input type="time" value="${d.close2}" onchange="updateDraftDayTime('${day.key}', 'close2', this.value)" class="bg-transparent font-mono font-semibold text-bakery-950 dark:text-bakery-50 focus:outline-none">
+                                    </div>
+                                ` : ''}
+                            `}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function updateDraftDayMode(dayKey, mode) {
+            draftSchedules[activeScheduleTab][dayKey].mode = mode;
+            renderScheduleEditor();
+        }
+
+        function updateDraftDayTime(dayKey, field, value) {
+            draftSchedules[activeScheduleTab][dayKey][field] = value;
+        }
+
+        function copyMondaySchedule(scope) {
+            const mondayData = draftSchedules[activeScheduleTab]['lun'];
+            DAYS_OF_WEEK.forEach(d => {
+                if (d.key === 'lun') return;
+                if (scope === 'weekdays' && d.key === 'dom') return;
+                draftSchedules[activeScheduleTab][d.key] = JSON.parse(JSON.stringify(mondayData));
+            });
+            renderScheduleEditor();
+            showToast(scope === 'all' ? 'Horario del Lunes copiado a toda la semana' : 'Horario del Lunes copiado de Lunes a Sábado');
+        }
+
+        function testMapsUrl() {
+            const val = document.getElementById('cfg-maps-url').value.trim();
+            if (!val) {
+                showToast('Pegá primero una URL de Google Maps para probar', 'error');
+                return;
+            }
+            window.open(val, '_blank', 'noopener,noreferrer');
+        }
+
+        function saveBusinessSettings() {
+            const newName = document.getElementById('cfg-name').value.trim() || DEFAULT_SETTINGS.name;
+            const newWa = document.getElementById('cfg-whatsapp').value.trim() || DEFAULT_SETTINGS.whatsapp;
+            const newAddr = document.getElementById('cfg-address').value.trim() || DEFAULT_SETTINGS.address;
+            const newMaps = document.getElementById('cfg-maps-url').value.trim();
+            const newOpenMode = document.getElementById('cfg-open').value;
+            const newPin = document.getElementById('cfg-pin').value.trim() || '1234';
+
+            settings = {
+                name: newName,
+                whatsapp: newWa,
+                address: newAddr,
+                mapsUrl: newMaps,
+                openMode: newOpenMode,
+                pin: newPin,
+                storeSchedule: JSON.parse(JSON.stringify(draftSchedules.store)),
+                deliverySchedule: JSON.parse(JSON.stringify(draftSchedules.delivery))
+            };
+
+            saveSettings();
+            applySettingsToUI();
+            document.getElementById('admin-settings-panel').classList.add('hidden');
+            showToast('Configuración, horarios y ubicación guardados');
+        }
+
+        function resetDemoData() {
+            products = JSON.parse(JSON.stringify(DEFAULT_PRODUCTS));
+            settings = JSON.parse(JSON.stringify(DEFAULT_SETTINGS));
+            cart = {};
+            saveProducts();
+            saveSettings();
+            saveCart();
+            applySettingsToUI();
+            loadSettingsForm();
+            renderAdminProducts();
+            showToast('Datos y horarios de ejemplo restaurados');
+        }
+    </script>
+</body>
+</html>
