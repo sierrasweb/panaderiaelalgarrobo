@@ -534,9 +534,6 @@
             </p>
             <div class="mt-4">
                 <input type="password" id="pin-input" maxlength="6" onkeydown="if(event.key==='Enter') verifyPin()" placeholder="••••" class="w-full text-center text-2xl tracking-[0.5em] font-mono py-3 rounded-xl bg-bakery-50 dark:bg-night-800 border border-bakery-300 dark:border-night-700 dark:text-white focus:outline-none focus:ring-2 focus:ring-bakery-600">
-                <p id="pin-hint-text" class="text-[11px] text-center text-bakery-500 dark:text-bakery-400 mt-2 bg-bakery-100/70 dark:bg-night-800 py-1 px-2 rounded-lg">
-                    💡 PIN de prueba por defecto: <strong class="font-mono text-bakery-800 dark:text-bakery-200">1234</strong>
-                </p>
             </div>
             <div class="grid grid-cols-2 gap-2.5 mt-5">
                 <button onclick="closePinModal()" class="py-2.5 rounded-xl border border-bakery-200 dark:border-night-700 text-sm font-semibold text-bakery-700 dark:text-bakery-300 hover:bg-bakery-50 dark:hover:bg-night-800">
@@ -1205,7 +1202,6 @@
                 switchView('admin');
             } else {
                 document.getElementById('pin-input').value = '';
-                document.getElementById('pin-hint-text').innerHTML = `💡 PIN actual: <strong class="font-mono text-bakery-800 dark:text-bakery-200">${settings.pin}</strong>`;
                 const modal = document.getElementById('modal-pin');
                 modal.classList.remove('hidden');
                 modal.classList.add('flex');
@@ -1227,7 +1223,7 @@
                 switchView('admin');
                 showToast('Bienvenido al Panel Panadero');
             } else {
-                showToast('PIN incorrecto. Probá con ' + settings.pin, 'error');
+                showToast('PIN incorrecto.', 'error');
                 document.getElementById('pin-input').value = '';
                 document.getElementById('pin-input').focus();
             }
